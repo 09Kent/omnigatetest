@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Budget Rules — OmniGate AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/styles.css"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body{font-family:'Inter',sans-serif;background:#f8fafc;}
+    .rule-card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:24px;}
+    .input-group{margin-bottom:16px;}
+    .input-label{display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+    .number-input{width:100%;border:1px solid #e5e7eb;border-radius:8px;padding:10px 12px 10px 32px;font-size:14px;outline:none;transition:border-color .2s;background:#fff;}
+    .number-input:focus{border-color:#4f46e5;box-shadow:0 0 0 3px rgba(79,70,229,.1);}
+    .input-prefix{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#6b7280;font-weight:500;}
+    .slider-track{height:6px;background:#e5e7eb;border-radius:99px;position:relative;margin:24px 0 16px;}
+    .slider-fill{position:absolute;left:0;top:0;bottom:0;background:#4f46e5;border-radius:99px;}
+    .slider-thumb{position:absolute;top:50%;transform:translate(-50%,-50%);width:20px;height:20px;background:#fff;border:2px solid #4f46e5;border-radius:50%;cursor:pointer;box-shadow:0 2px 4px rgba(0,0,0,.1);}
+    .slider-labels{display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;}
+    .rule-toggle-card{border:1px solid #e5e7eb;border-radius:10px;padding:16px;display:flex;gap:12px;align-items:flex-start;}
+    .save-bar{display:flex;justify-content:space-between;align-items:center;padding-top:20px;border-top:1px solid #f3f4f6;margin-top:24px;}
+    .audit-table th{font-size:12px;text-transform:none;letter-spacing:0;color:#6b7280;}
+  </style>
+</head>
+<body class="app-layout">
+
+<aside style="width:220px;position:fixed;top:0;left:0;bottom:0;z-index:100;background:#0f172a;display:flex;flex-direction:column;">
+  <div class="p-5" style="border-bottom:1px solid rgba(255,255,255,.1)">
+    <a href="landing.html" class="flex items-center gap-2 font-bold text-white text-base">
+      <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:rgba(255,255,255,.1)"><i class='bx bx-diamond text-white'></i></div>OmniGate AI
+    </a>
+  </div>
+  <nav class="flex-1 p-3 space-y-1 mt-2">
+    <a href="dashboard.html" class="sidebar-nav-item"><i class='bx bx-grid-alt'></i> Dashboard</a>
+    <a href="agents.html" class="sidebar-nav-item"><i class='bx bx-bot'></i> Agents</a>
+    <a href="transactions.html" class="sidebar-nav-item"><i class='bx bx-transfer'></i> Transactions</a>
+    <a href="apis-trust.html" class="sidebar-nav-item"><i class='bx bx-shield-quarter'></i> APIs &amp; Trust</a>
+    <a href="budget-rules.html" class="sidebar-nav-item active"><i class='bx bx-slider-alt'></i> Budget Rules</a>
+  </nav>
+  <div class="p-3" style="border-top:1px solid rgba(255,255,255,.1)">
+    <a href="settings.html" class="sidebar-nav-item"><i class='bx bx-cog'></i> Settings</a>
+    <a href="login.html" class="sidebar-nav-item" onclick="localStorage.clear()"><i class='bx bx-log-out'></i> Logout</a>
+  </div>
+</aside>
+
+<div class="main-content" style="min-height:100vh;">
+  <header class="topbar">
+    <div class="flex items-center gap-3 text-xs text-gray-400">
+      <span>Cost Control &amp; Budgeting</span>
+    </div>
+    <div class="flex items-center gap-3">
+      <button class="p-2 text-gray-500 hover:text-gray-700"><i class='bx bx-search text-xl'></i></button>
+      <button class="p-2 text-gray-500 hover:text-gray-700"><i class='bx bx-bell text-xl'></i></button>
+      <div class="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-bold text-sm" id="userAvatar">A</div>
+    </div>
+  </header>
+
+  <div class="page-content flex-1 max-w-5xl mx-auto w-full">
+    <div class="mb-6">
+      <h1 class="text-2xl font-bold text-gray-900">Budget Rules</h1>
+      <p class="text-sm text-gray-500 mt-1">Configure global safety rails and cost limits for your AI API integrations.</p>
+    </div>
+
+    <!-- Main Config -->
+    <div class="rule-card mb-8 fade-in">
+      <div class="flex items-start gap-3 mb-6">
+        <div class="w-10 h-10 rounded-lg bg-indigo-50 flex items-center justify-center flex-shrink-0"><i class='bx bx-shield-quarter text-indigo-600 text-xl'></i></div>
+        <div>
+          <h2 class="text-lg font-bold text-gray-900">Global Rule Configuration</h2>
+          <p class="text-xs text-gray-500 mt-0.5">Changes will propagate to all connected APIs within 60 seconds.</p>
+        </div>
+      </div>
+
+      <h3 class="font-semibold text-gray-900 mb-4 pb-2 border-b border-gray-100">Spending Limits</h3>
+      <div class="grid md:grid-cols-2 gap-6 mb-8">
+        <div>
+          <label class="input-label"><i class='bx bx-purchase-tag-alt text-indigo-500'></i> Max Cost Per Request</label>
+          <div class="relative">
+            <span class="input-prefix">$</span>
+            <input type="number" id="maxCost" value="0.50" step="0.01" class="number-input"/>
+          </div>
+          <p class="text-xs text-gray-400 mt-2">Maximum allowed cost for a single LLM inference call.</p>
+        </div>
+        <div>
+          <label class="input-label"><i class='bx bx-trending-up text-indigo-500'></i> Daily Budget Cap</label>
+          <div class="relative">
+            <span class="input-prefix">$</span>
+            <input type="number" id="dailyCap" value="1000.00" step="10" class="number-input"/>
+          </div>
+          <p class="text-xs text-gray-400 mt-2">The system will stop routing requests after this threshold.</p>
+        </div>
+      </div>
+
+      <h3 class="font-semibold text-gray-900 mb-4 pb-2 border-b border-gray-100">Security &amp; Reliability</h3>
+      <div class="bg-gray-50 border border-gray-200 rounded-xl p-5 mb-6">
+        <div class="flex justify-between items-start mb-2">
+          <div>
+            <h4 class="font-semibold text-gray-900 text-sm">Minimum Trust Score Threshold</h4>
+            <p class="text-xs text-gray-500 mt-0.5">Automatically block providers whose trust score falls below this percentage.</p>
+          </div>
+          <div class="bg-white border border-gray-200 rounded-lg px-3 py-1 font-bold text-gray-900 text-sm shadow-sm"><span id="trustValue">70</span>%</div>
+        </div>
+        <div class="slider-track" id="sliderTrack" onclick="updateSlider(event)">
+          <div class="slider-fill" id="sliderFill" style="width:70%;"></div>
+          <div class="slider-thumb" id="sliderThumb" style="left:70%;" onmousedown="startDrag(event)"></div>
+        </div>
+        <div class="slider-labels mb-4">
+          <span class="text-red-500">CRITICAL</span><span class="text-amber-500">WARNING</span><span class="text-emerald-500">HEALTHY</span>
+        </div>
+        <div class="flex items-start gap-2 text-xs text-indigo-700 bg-indigo-50 border border-indigo-100 p-3 rounded-lg">
+          <i class='bx bx-info-circle mt-0.5'></i>
+          <p>Setting this above 80% may result in service unavailability if tier-1 providers experience latency spikes.</p>
+        </div>
+      </div>
+
+      <h3 class="font-semibold text-gray-900 mb-4 pb-2 border-b border-gray-100">Automatic Protections</h3>
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="rule-toggle-card">
+          <div class="w-10 h-10 bg-indigo-50 rounded-lg flex items-center justify-center flex-shrink-0"><i class='bx bx-refresh text-indigo-500 text-xl'></i></div>
+          <div class="flex-1">
+            <div class="flex items-center justify-between mb-1">
+              <h4 class="font-semibold text-gray-900 text-sm">AutoPay Retry</h4>
+              <label class="toggle"><input type="checkbox" checked id="retryToggle"/><span class="toggle-slider"></span></label>
+            </div>
+            <p class="text-xs text-gray-500">If a payment failure occurs, retry with secondary wallet before blocking API traffic.</p>
+          </div>
+        </div>
+        <div class="rule-toggle-card">
+          <div class="w-10 h-10 bg-indigo-50 rounded-lg flex items-center justify-center flex-shrink-0"><i class='bx bx-line-chart-down text-indigo-500 text-xl'></i></div>
+          <div class="flex-1">
+            <div class="flex items-center justify-between mb-1">
+              <h4 class="font-semibold text-gray-900 text-sm">Price Spike Protection</h4>
+              <label class="toggle"><input type="checkbox" checked id="spikeToggle"/><span class="toggle-slider"></span></label>
+            </div>
+            <p class="text-xs text-gray-500">Instantly block any API that increases pricing by more than 20% in a 1-hour window.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="save-bar">
+        <span class="text-xs text-gray-400 flex items-center gap-1.5"><i class='bx bx-time'></i> Last synced: 2 minutes ago</span>
+        <div class="flex gap-3">
+          <button class="text-sm font-semibold text-gray-600 px-4 py-2 hover:bg-gray-50 rounded-lg transition" onclick="showToast('Changes discarded')">Discard Changes</button>
+          <button class="text-sm font-semibold text-white bg-indigo-600 px-4 py-2 rounded-lg hover:bg-indigo-700 transition shadow-sm flex items-center gap-1.5" onclick="saveRules()">
+            <i class='bx bx-save'></i> Save Rule Set
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Audit Trail -->
+    <div class="mb-4 flex items-center justify-between fade-in-delay-1">
+      <div>
+        <h2 class="text-lg font-bold text-gray-900">Audit Trail</h2>
+        <p class="text-xs text-gray-500 mt-0.5">Review previous versions of your global cost governance.</p>
+      </div>
+      <button class="flex items-center gap-1.5 border border-gray-200 text-gray-600 text-sm font-medium px-3 py-1.5 rounded-lg hover:bg-gray-50">
+        <i class='bx bx-history'></i> Export Log
+      </button>
+    </div>
+    <div class="bg-white border border-gray-200 rounded-xl overflow-hidden fade-in-delay-1">
+      <table class="data-table audit-table">
+        <thead class="bg-gray-50"><tr><th>Date &amp; Time</th><th>Rule Description</th><th>Value</th><th>Author</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="text-gray-500"><i class='bx bx-time-five'></i> Oct 24, 2023 14:20</td>
+            <td class="font-medium text-gray-900">Daily Budget Cap Increase</td>
+            <td><span class="bg-indigo-600 text-white px-2 py-0.5 rounded text-xs font-semibold">$5,000.00</span></td>
+            <td>Alex Rivera</td>
+            <td><button class="text-gray-400 hover:text-indigo-600"><i class='bx bx-pencil text-lg'></i></button> <button class="text-gray-400 hover:text-red-500 ml-1"><i class='bx bx-trash text-lg'></i></button></td>
+          </tr>
+          <tr>
+            <td class="text-gray-500"><i class='bx bx-time-five'></i> Oct 23, 2023 09:15</td>
+            <td class="font-medium text-gray-900">Trust Score Minimum</td>
+            <td><span class="bg-gray-100 text-gray-700 px-2 py-0.5 rounded text-xs font-semibold">70%</span></td>
+            <td>System Auto</td>
+            <td><button class="text-gray-400 hover:text-indigo-600"><i class='bx bx-pencil text-lg'></i></button> <button class="text-gray-400 hover:text-red-500 ml-1"><i class='bx bx-trash text-lg'></i></button></td>
+          </tr>
+          <tr>
+            <td class="text-gray-500"><i class='bx bx-time-five'></i> Oct 20, 2023 18:45</td>
+            <td class="font-medium text-gray-900">Price Spike Protection</td>
+            <td><span class="bg-gray-100 text-gray-700 px-2 py-0.5 rounded text-xs font-semibold">Enabled</span></td>
+            <td>Alex Rivera</td>
+            <td><button class="text-gray-400 hover:text-indigo-600"><i class='bx bx-pencil text-lg'></i></button> <button class="text-gray-400 hover:text-red-500 ml-1"><i class='bx bx-trash text-lg'></i></button></td>
+          </tr>
+          <tr>
+            <td class="text-gray-500"><i class='bx bx-time-five'></i> Oct 15, 2023 11:30</td>
+            <td class="font-medium text-gray-900">Max Cost per Request</td>
+            <td><span class="bg-indigo-600 text-white px-2 py-0.5 rounded text-xs font-semibold">$0.50</span></td>
+            <td>Sarah Chen</td>
+            <td><button class="text-gray-400 hover:text-indigo-600"><i class='bx bx-pencil text-lg'></i></button> <button class="text-gray-400 hover:text-red-500 ml-1"><i class='bx bx-trash text-lg'></i></button></td>
+          </tr>
+          <tr>
+            <td class="text-gray-500"><i class='bx bx-time-five'></i> Oct 10, 2023 16:05</td>
+            <td class="font-medium text-gray-900">AutoPay Retry logic</td>
+            <td><span class="bg-gray-100 text-gray-700 px-2 py-0.5 rounded text-xs font-semibold">Retries: 3</span></td>
+            <td>Sarah Chen</td>
+            <td><button class="text-gray-400 hover:text-indigo-600"><i class='bx bx-pencil text-lg'></i></button> <button class="text-gray-400 hover:text-red-500 ml-1"><i class='bx bx-trash text-lg'></i></button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer class="border-t border-gray-100 bg-white py-4 px-8 flex justify-between items-center text-xs text-gray-400 mt-auto">
+    <span>© 2024 OmniGate AI. All rights reserved.</span>
+    <div class="flex gap-4"><a href="#">Status</a><a href="#">API Docs</a><a href="#">Support</a></div>
+  </footer>
+</div>
+
+<script>
+const user=JSON.parse(localStorage.getItem('omnigate_user')||'{}');
+if(user.name){document.getElementById('userAvatar').textContent=user.name[0];}
+
+const API_BASE = 'http://127.0.0.1:8000/api';
+
+// Slider logic
+const track=document.getElementById('sliderTrack');
+const fill=document.getElementById('sliderFill');
+const thumb=document.getElementById('sliderThumb');
+const val=document.getElementById('trustValue');
+let isDragging=false;
+
+function updateSlider(e){
+  const rect=track.getBoundingClientRect();
+  let pct=Math.max(0,Math.min(100,(e.clientX-rect.left)/rect.width*100));
+  pct=Math.round(pct);
+  fill.style.width=pct+'%'; thumb.style.left=pct+'%'; val.textContent=pct;
+}
+function startDrag(e){isDragging=true;e.preventDefault();}
+document.addEventListener('mousemove',e=>{if(isDragging)updateSlider(e);});
+document.addEventListener('mouseup',()=>{isDragging=false;});
+
+async function saveRules(){
+  const token = localStorage.getItem('omnigate_token');
+  const payload = {
+    max_cost_per_request: parseFloat(document.getElementById('maxCost').value),
+    daily_budget_cap: parseFloat(document.getElementById('dailyCap').value),
+    min_trust_score: parseInt(document.getElementById('trustValue').textContent),
+    autopay_retry: document.getElementById('retryToggle').checked,
+    price_spike_protection: document.getElementById('spikeToggle').checked
+  };
+
+  // Always save locally for instant simulator reactivity
+  localStorage.setItem('omnigate_rules', JSON.stringify(payload));
+
+  try{
+    const res = await fetch(`${API_BASE}/rules`, {
+      method:'PUT',
+      headers:{ 'Content-Type':'application/json','Authorization':'Bearer '+token,'Accept':'application/json' },
+      body:JSON.stringify(payload)
+    });
+    if(res.ok) showToast('Rule set saved and synced globally!');
+    else throw new Error('Failed to save');
+  }catch(e){
+    // Demo fallback
+    showToast('Rule set saved and synced globally! (Demo)');
+  }
+}
+
+function showToast(msg){
+  const t=document.createElement('div');t.className='toast';
+  t.innerHTML=`<i class='bx bx-check-circle text-emerald-400'></i> ${msg}`;
+  document.body.appendChild(t);setTimeout(()=>t.remove(),3000);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard — OmniGate AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/styles.css"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body{font-family:'Inter',sans-serif;background:#f8fafc;}
+    .sidebar{background:#0f172a;}
+    .metric-delta-pos{background:#dcfce7;color:#166534;font-size:11px;font-weight:600;padding:2px 7px;border-radius:99px;}
+    .metric-delta-neg{background:#fee2e2;color:#991b1b;font-size:11px;font-weight:600;padding:2px 7px;border-radius:99px;}
+    .metric-delta-neu{background:#f3f4f6;color:#374151;font-size:11px;font-weight:600;padding:2px 7px;border-radius:99px;}
+    .shield-card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:20px;}
+    .agent-avatar{width:36px;height:36px;border-radius:50%;object-fit:cover;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;}
+    .trust-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f3f4f6;}
+    .trust-row:last-child{border:none;}
+    .security-alert{background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:12px 14px;margin-bottom:12px;}
+    .simulator-bar{background:#fff;border-top:1px solid #e5e7eb;padding:16px 28px;display:flex;align-items:center;gap:12px;position:sticky;bottom:0;}
+    select.sim-select{border:1px solid #e5e7eb;border-radius:8px;padding:9px 32px 9px 12px;font-size:14px;font-family:'Inter',sans-serif;outline:none;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'%3E%3Cpath fill='%236b7280' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E") no-repeat right 10px center;}
+    .fire-btn{background:#111827;color:#fff;border:none;border-radius:10px;padding:10px 22px;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:8px;transition:background .15s;}
+    .fire-btn:hover{background:#374151;}
+    .fire-btn:disabled{opacity:.5;cursor:not-allowed;}
+  </style>
+</head>
+<body class="app-layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar flex flex-col" style="width:220px;position:fixed;top:0;left:0;bottom:0;z-index:100;">
+  <div class="p-5 border-b border-white/10">
+    <a href="landing.html" class="flex items-center gap-2 font-bold text-white text-base">
+      <div class="w-8 h-8 bg-white/10 rounded-lg flex items-center justify-center"><i class='bx bx-diamond text-white'></i></div>
+      OmniGate AI
+    </a>
+  </div>
+  <nav class="flex-1 p-3 space-y-1 mt-2">
+    <a href="dashboard.html" class="sidebar-nav-item active"><i class='bx bx-grid-alt'></i> Dashboard</a>
+    <a href="agents.html" class="sidebar-nav-item"><i class='bx bx-bot'></i> Agents</a>
+    <a href="transactions.html" class="sidebar-nav-item"><i class='bx bx-transfer'></i> Transactions</a>
+    <a href="apis-trust.html" class="sidebar-nav-item"><i class='bx bx-shield-quarter'></i> APIs &amp; Trust</a>
+    <a href="budget-rules.html" class="sidebar-nav-item"><i class='bx bx-slider-alt'></i> Budget Rules</a>
+  </nav>
+  <div class="p-3 border-t border-white/10">
+    <a href="settings.html" class="sidebar-nav-item"><i class='bx bx-cog'></i> Settings</a>
+    <a href="login.html" class="sidebar-nav-item" onclick="localStorage.clear()"><i class='bx bx-log-out'></i> Logout</a>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main-content" style="min-height:100vh;">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="flex items-center gap-3">
+      <h2 class="font-bold text-gray-900 text-base">Dashboard Overview</h2>
+      <span class="flex items-center gap-1.5 bg-emerald-50 text-emerald-700 text-xs font-semibold px-2.5 py-1 rounded-full border border-emerald-200">
+        <span class="live-dot" style="width:6px;height:6px;"></span> LIVE
+      </span>
+    </div>
+    <div class="flex items-center gap-4">
+      <span class="text-sm text-gray-500 flex items-center gap-1.5"><i class='bx bx-time-five'></i> <span id="liveClk"></span></span>
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-bold text-sm" id="userAvatar">A</div>
+        <div class="text-right">
+          <p class="text-sm font-semibold text-gray-900" id="userName">Alex Rivera</p>
+          <p class="text-xs text-gray-400" id="userPlan">Pro Plan</p>
+        </div>
+      </div>
+      <button id="walletBtn" class="wallet-btn" onclick="connectWallet()">
+        <i class='bx bx-wallet-alt'></i> <span id="walletLabel">Connect Wallet</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- PAGE CONTENT -->
+  <div class="page-content flex-1">
+
+    <!-- METRIC CARDS -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div class="metric-card fade-in">
+        <div class="flex items-center justify-between mb-3">
+          <div class="w-9 h-9 bg-gray-100 rounded-lg flex items-center justify-center"><i class='bx bx-trending-up text-gray-600 text-lg'></i></div>
+          <span class="metric-delta-pos">+12.5%</span>
+        </div>
+        <p class="text-xs text-gray-500 mb-0.5">Total Spent Today</p>
+        <p class="text-2xl font-bold text-gray-900" id="metricSpent">$142.84</p>
+      </div>
+      <div class="metric-card fade-in-delay-1">
+        <div class="flex items-center justify-between mb-3">
+          <div class="w-9 h-9 bg-gray-100 rounded-lg flex items-center justify-center"><i class='bx bx-check-circle text-gray-600 text-lg'></i></div>
+          <span class="metric-delta-pos">98.2%</span>
+        </div>
+        <p class="text-xs text-gray-500 mb-0.5">Requests Approved</p>
+        <p class="text-2xl font-bold text-gray-900" id="metricApproved">1,284</p>
+      </div>
+      <div class="metric-card fade-in-delay-2">
+        <div class="flex items-center justify-between mb-3">
+          <div class="w-9 h-9 bg-gray-100 rounded-lg flex items-center justify-center"><i class='bx bx-block text-gray-600 text-lg'></i></div>
+          <span class="metric-delta-neg">-4.3%</span>
+        </div>
+        <p class="text-xs text-gray-500 mb-0.5">Requests Blocked</p>
+        <p class="text-2xl font-bold text-gray-900" id="metricBlocked">14</p>
+      </div>
+      <div class="metric-card fade-in-delay-3">
+        <div class="flex items-center justify-between mb-3">
+          <div class="w-9 h-9 bg-gray-100 rounded-lg flex items-center justify-center"><i class='bx bx-shield text-gray-600 text-lg'></i></div>
+          <span class="metric-delta-pos">+2pts</span>
+        </div>
+        <p class="text-xs text-gray-500 mb-0.5">Avg Trust Score</p>
+        <p class="text-2xl font-bold text-gray-900" id="metricTrust">94/100</p>
+      </div>
+    </div>
+
+    <!-- MID ROW -->
+    <div class="grid lg:grid-cols-3 gap-4 mb-6">
+
+      <!-- Budget Shield (2/3) -->
+      <div class="lg:col-span-2">
+        <div class="shield-card">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="font-bold text-gray-900">Smart Budget Shield</h3>
+              <p class="text-xs text-gray-500">Real-time spending limits and automated control rules.</p>
+            </div>
+            <a href="budget-rules.html" class="text-sm font-semibold text-gray-700 flex items-center gap-1 hover:text-indigo-600"><i class='bx bx-trending-up'></i> View Reports</a>
+          </div>
+          <!-- Agents -->
+          <div class="space-y-4" id="agentBudgets">
+            <div class="flex items-center gap-3">
+              <div class="agent-avatar">P</div>
+              <div class="flex-1">
+                <div class="flex justify-between text-sm mb-1.5">
+                  <span class="font-medium text-gray-800">Procurement Bot</span>
+                  <span class="text-gray-500 text-xs">$420.50 / $500</span>
+                </div>
+                <div class="budget-bar-track"><div class="budget-bar-fill bg-indigo-500" style="width:84%"></div></div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="agent-avatar" style="background:linear-gradient(135deg,#f59e0b,#ef4444)">M</div>
+              <div class="flex-1">
+                <div class="flex justify-between text-sm mb-1.5">
+                  <span class="font-medium text-gray-800">Marketing Automator</span>
+                  <span class="text-gray-500 text-xs">$89.20 / $1200</span>
+                </div>
+                <div class="budget-bar-track"><div class="budget-bar-fill bg-emerald-500" style="width:7%"></div></div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="agent-avatar" style="background:linear-gradient(135deg,#10b981,#0891b2)">D</div>
+              <div class="flex-1">
+                <div class="flex justify-between text-sm mb-1.5">
+                  <span class="font-medium text-gray-800">DevOps Agent</span>
+                  <span class="text-gray-500 text-xs">$745.00 / $800</span>
+                </div>
+                <div class="budget-bar-track"><div class="budget-bar-fill bg-amber-500" style="width:93%"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Active Shield Rules -->
+        <div class="shield-card mt-4">
+          <div class="flex items-center gap-2 mb-3">
+            <i class='bx bx-shield-quarter text-indigo-500'></i>
+            <span class="font-semibold text-gray-800 text-sm">Active Shield Rules</span>
+          </div>
+          <ul class="space-y-2">
+            <li class="flex items-center gap-2 text-sm text-gray-600"><i class='bx bx-check-circle text-emerald-500'></i> Auto-block transactions over $50.00</li>
+            <li class="flex items-center gap-2 text-sm text-gray-600"><i class='bx bx-check-circle text-emerald-500'></i> Flag requests with Trust Score &lt; 40</li>
+            <li class="flex items-center gap-2 text-sm text-gray-600"><i class='bx bx-check-circle text-emerald-500'></i> Daily limit reset at 00:00 UTC</li>
+            <li class="flex items-center gap-2 text-sm text-gray-600"><i class='bx bx-check-circle text-emerald-500'></i> Notify admin on 90% budget usage</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Trust Scores (1/3) -->
+      <div class="shield-card">
+        <h3 class="font-bold text-gray-900 mb-1">Trust Scores</h3>
+        <p class="text-xs text-gray-500 mb-4">Third-party API reliability monitoring.</p>
+        <!-- Security Alert -->
+        <div class="security-alert">
+          <div class="flex items-center gap-2 mb-1">
+            <i class='bx bx-error text-red-500 text-sm'></i>
+            <span class="text-xs font-bold text-red-700">SECURITY ALERT</span>
+          </div>
+          <p class="text-xs text-red-600">UnknownDataAPI detected with trust score 22. All requests currently auto-blocked.</p>
+        </div>
+        <!-- Trust Rows -->
+        <div id="trustList">
+          <div class="trust-row">
+            <span class="text-sm font-medium text-gray-800">OpenAI GPT-4o</span>
+            <div class="flex items-center gap-2">
+              <div class="w-20 bg-gray-100 rounded-full h-1.5"><div class="h-1.5 rounded-full bg-emerald-500" style="width:98%"></div></div>
+              <span class="text-xs font-semibold text-gray-600">Score: 98</span>
+            </div>
+          </div>
+          <div class="trust-row">
+            <span class="text-sm font-medium text-gray-800">Anthropic Claude 3</span>
+            <div class="flex items-center gap-2">
+              <div class="w-20 bg-gray-100 rounded-full h-1.5"><div class="h-1.5 rounded-full bg-emerald-500" style="width:95%"></div></div>
+              <span class="text-xs font-semibold text-gray-600">Score: 95</span>
+            </div>
+          </div>
+          <div class="trust-row">
+            <span class="text-sm font-medium text-gray-800">Stripe Payments</span>
+            <div class="flex items-center gap-2">
+              <div class="w-20 bg-gray-100 rounded-full h-1.5"><div class="h-1.5 rounded-full bg-emerald-500" style="width:99%"></div></div>
+              <span class="text-xs font-semibold text-gray-600">Score: 99</span>
+            </div>
+          </div>
+          <div class="trust-row">
+            <span class="text-sm font-medium text-gray-800">UnknownDataAPI</span>
+            <div class="flex items-center gap-2">
+              <div class="w-20 bg-gray-100 rounded-full h-1.5"><div class="h-1.5 rounded-full bg-red-500" style="width:22%"></div></div>
+              <span class="bg-red-500 text-white text-xs font-semibold px-2 py-0.5 rounded-full badge-pulse">Score: 22</span>
+            </div>
+          </div>
+          <div class="trust-row">
+            <span class="text-sm font-medium text-gray-800">LegacySearch</span>
+            <div class="flex items-center gap-2">
+              <div class="w-20 bg-gray-100 rounded-full h-1.5"><div class="h-1.5 rounded-full bg-amber-400" style="width:64%"></div></div>
+              <span class="text-xs font-semibold text-gray-600">Score: 64</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SPENDING TIMELINE TABLE -->
+    <div class="shield-card">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="font-bold text-gray-900">AI Spending Timeline</h3>
+          <p class="text-xs text-gray-500">Real-time audit log of AI-driven financial events.</p>
+        </div>
+        <button onclick="exportCSV()" class="flex items-center gap-1.5 border border-gray-200 text-gray-600 text-sm font-medium px-3 py-1.5 rounded-lg hover:bg-gray-50 transition">
+          <i class='bx bx-export'></i> Export CSV
+        </button>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Status</th><th>Agent</th><th>API + Task</th><th>Fee</th><th>Time</th>
+          </tr>
+        </thead>
+        <tbody id="txTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SIMULATOR BAR -->
+  <div class="simulator-bar flex flex-wrap items-center gap-3">
+    <i class='bx bx-rocket text-gray-500'></i>
+    <span class="text-sm font-semibold text-gray-700">Simulator:</span>
+    
+    <div class="relative flex items-center">
+      <select id="simAgent" class="sim-select bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-xs text-gray-700 font-medium cursor-pointer focus:border-indigo-500 outline-none">
+        <option value="Procurement Bot">Agent: Procurement Bot</option>
+        <option value="Marketing Automator">Agent: Marketing Automator</option>
+        <option value="DevOps Agent">Agent: DevOps Agent</option>
+        <option value="Analytics Engine">Agent: Analytics Engine</option>
+      </select>
+    </div>
+
+    <div class="relative flex items-center">
+      <select id="simAPI" class="sim-select bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-xs text-gray-700 font-medium cursor-pointer focus:border-indigo-500 outline-none">
+        <option value="OpenAI">API: OpenAI GPT-4o</option>
+        <option value="Anthropic">API: Claude 3 Opus</option>
+        <option value="Google">API: Gemini 1.5 Pro</option>
+        <option value="Mistral">API: Mistral Large</option>
+        <option value="UnknownDataAPI">API: UnknownDataAPI</option>
+      </select>
+    </div>
+
+    <div class="relative flex items-center">
+      <select id="simCost" class="sim-select bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-xs text-gray-700 font-medium cursor-pointer focus:border-indigo-500 outline-none">
+        <option value="0.02">Standard Query ($0.02)</option>
+        <option value="0.45">Large Context ($0.45)</option>
+        <option value="65.00">Heavy Fine-Tuning ($65.00)</option>
+      </select>
+    </div>
+
+    <button id="fireBtn" class="fire-btn ml-auto text-xs px-4 py-2 font-semibold bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition flex items-center gap-1.5" onclick="fireSimRequest()">
+      <i class='bx bx-play-circle'></i> Fire Request
+    </button>
+  </div>
+</div>
+
+<script>
+const API_BASE = 'http://127.0.0.1:8000/api';
+
+// Auth guard
+const user = JSON.parse(localStorage.getItem('omnigate_user') || '{}');
+if (user.name) {
+  document.getElementById('userName').textContent = user.name;
+  document.getElementById('userPlan').textContent = user.plan || 'Pro Plan';
+  document.getElementById('userAvatar').textContent = user.name[0].toUpperCase();
+}
+
+// Live clock
+function updateClock() {
+  const now = new Date();
+  document.getElementById('liveClk').textContent =
+    now.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) + ' • ' +
+    now.toUTCString().slice(17,25) + ' UTC';
+}
+updateClock(); setInterval(updateClock, 1000);
+
+// Wallet
+async function connectWallet() {
+  const btn = document.getElementById('walletBtn');
+  const lbl = document.getElementById('walletLabel');
+  const stored = localStorage.getItem('omnigate_wallet');
+  if (stored) { lbl.textContent = stored.slice(0,6)+'...'+stored.slice(-4); btn.classList.add('connected'); return; }
+  if (!window.ethereum) { showToast('MetaMask not detected. Install MetaMask first.','error'); return; }
+  try {
+    const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+    const addr = accounts[0];
+    await window.ethereum.request({ method: 'wallet_switchEthereumChain', params:[{ chainId:'0xaa36a7' }] });
+    localStorage.setItem('omnigate_wallet', addr);
+    lbl.textContent = addr.slice(0,6)+'...'+addr.slice(-4);
+    btn.classList.add('connected');
+    showToast('Wallet connected: '+addr.slice(0,6)+'...'+addr.slice(-4));
+  } catch(e) { showToast('Wallet connection failed: '+e.message,'error'); }
+}
+
+// Check stored wallet
+(function(){
+  const w = localStorage.getItem('omnigate_wallet');
+  if(w){ document.getElementById('walletLabel').textContent = w.slice(0,6)+'...'+w.slice(-4); document.getElementById('walletBtn').classList.add('connected'); }
+})();
+
+// Sample transactions
+const SAMPLE_TX = [
+  { status:'Approved', agent:'Procurement Bot', api:'OpenAI', task:'Invoice Processing', fee:'$0.04', time:'14:41:02' },
+  { status:'Blocked',  agent:'Marketing Automator', api:'UnknownDataAPI', task:'Lead Enrichment', fee:'$0.00', time:'14:39:58' },
+  { status:'Retried',  agent:'DevOps Agent', api:'AWS Lambda', task:'Scaling Event', fee:'$0.12', time:'14:35:20' },
+  { status:'Approved', agent:'Procurement Bot', api:'Stripe', task:'Vendor Payout', fee:'$1.45', time:'14:30:11' },
+  { status:'Approved', agent:'Analytics Engine', api:'Mistral AI', task:'Report Generation', fee:'$0.08', time:'14:28:45' },
+];
+
+function badgeHtml(s){
+  if(s==='Approved') return '<span class="badge badge-approved">Approved</span>';
+  if(s==='Blocked')  return '<span class="badge badge-blocked shake-anim">Blocked</span>';
+  return '<span class="badge badge-retried">Retried</span>';
+}
+
+function renderTx(txList) {
+  const tbody = document.getElementById('txTableBody');
+  tbody.innerHTML = '';
+  txList.forEach((tx,i) => {
+    const tr = document.createElement('tr');
+    tr.style.animationDelay = (i*0.05)+'s';
+    tr.innerHTML = `
+      <td>${badgeHtml(tx.status)}</td>
+      <td><div class="flex items-center gap-2">
+        <div class="agent-avatar" style="width:28px;height:28px;font-size:11px;">${tx.agent[0]}</div>
+        <span class="font-medium text-gray-800 text-sm">${tx.agent}</span>
+      </div></td>
+      <td><div class="text-sm font-medium text-gray-800">${tx.api}</div><div class="text-xs text-gray-400">${tx.task}</div></td>
+      <td class="font-semibold text-gray-800">${tx.fee}</td>
+      <td class="text-gray-400 text-sm">${tx.time}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+// Load transactions from API or use sample
+async function loadTransactions() {
+  try {
+    const token = localStorage.getItem('omnigate_token');
+    const res = await fetch(`${API_BASE}/transactions?limit=5`, {
+      headers:{ 'Authorization':'Bearer '+token, 'Accept':'application/json' }
+    });
+    if(res.ok){ const d = await res.json(); renderTx(d.data || d); return; }
+  } catch(e){}
+  renderTx(SAMPLE_TX);
+}
+
+// Load metrics
+async function loadMetrics() {
+  try {
+    const token = localStorage.getItem('omnigate_token');
+    const res = await fetch(`${API_BASE}/dashboard/metrics`, {
+      headers:{ 'Authorization':'Bearer '+token, 'Accept':'application/json' }
+    });
+    if(res.ok){
+      const d = await res.json();
+      if(d.total_spent) document.getElementById('metricSpent').textContent = '$'+d.total_spent;
+      if(d.approved)    document.getElementById('metricApproved').textContent = d.approved.toLocaleString();
+      if(d.blocked)     document.getElementById('metricBlocked').textContent = d.blocked;
+      if(d.trust_score) document.getElementById('metricTrust').textContent = d.trust_score+'/100';
+    }
+  } catch(e){}
+}
+
+// Local budget tracker for simulation demo
+const agentBudgetsState = {
+  "Procurement Bot": { spent: 420.50, limit: 500.00 },
+  "Marketing Automator": { spent: 89.20, limit: 1200.00 },
+  "DevOps Agent": { spent: 745.00, limit: 800.00 },
+  "Analytics Engine": { spent: 0.00, limit: 250.00 }
+};
+
+// API Trust Scores list
+const apiTrustScores = {
+  "OpenAI": { name: "OpenAI GPT-4o", score: 98 },
+  "Anthropic": { name: "Claude 3 Opus", score: 95 },
+  "Google": { name: "Gemini 1.5 Pro", score: 32 },
+  "Mistral": { name: "Mistral Large", score: 15 },
+  "UnknownDataAPI": { name: "UnknownDataAPI", score: 22 }
+};
+
+function writeConsoleLine(text, delay, isBold = false, isError = false) {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      const consoleBody = document.getElementById('consoleBody');
+      const p = document.createElement('p');
+      p.className = isError ? 'text-red-400 font-semibold' : (isBold ? 'text-white font-semibold' : 'text-slate-300');
+      p.innerHTML = text;
+      consoleBody.appendChild(p);
+      consoleBody.scrollTop = consoleBody.scrollHeight;
+      resolve();
+    }, delay);
+  });
+}
+
+function closeSimConsole() {
+  document.getElementById('simConsoleModal').style.display = 'none';
+}
+
+// Simulator
+async function fireSimRequest() {
+  const btn = document.getElementById('fireBtn');
+  const agent = document.getElementById('simAgent').value;
+  const api = document.getElementById('simAPI').value;
+  const costVal = parseFloat(document.getElementById('simCost').value);
+  
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading-spinner"></span> Firing...';
+  
+  // Open terminal modal
+  const consoleBody = document.getElementById('consoleBody');
+  consoleBody.innerHTML = '';
+  document.getElementById('simVerdictBadge').innerHTML = '';
+  document.getElementById('simConsoleModal').style.display = 'flex';
+  
+  // Load current global budget rules
+  const rules = JSON.parse(localStorage.getItem('omnigate_rules') || '{"min_trust_score": 70, "max_cost_per_request": 0.50, "daily_budget_cap": 1000.00, "price_spike_protection": true}');
+  
+  const apiDetails = apiTrustScores[api] || { name: api, score: 50 };
+  const budgetDetails = agentBudgetsState[agent];
+  
+  // Run live animation steps
+  const timestamp = new Date().toTimeString().slice(0,8);
+  await writeConsoleLine(`[${timestamp}] <span class="text-indigo-400">&gt;&gt;&gt; OmniGate Interceptor initialized.</span>`, 0);
+  await writeConsoleLine(`[${timestamp}] 🔍 Intercepting API transaction from: <span class="text-indigo-400 font-semibold">${agent}</span>`, 300);
+  await writeConsoleLine(`[${timestamp}] 📡 Target Endpoint: <span class="text-indigo-400 font-semibold">${apiDetails.name}</span>`, 300);
+  await writeConsoleLine(`[${timestamp}] 💳 Estimated cost: <span class="text-amber-400 font-semibold">$${costVal.toFixed(4)}</span>`, 300);
+  
+  await writeConsoleLine(`[${timestamp}] 🛡️ Evaluating transaction policies through active Smart Shield...`, 400);
+  
+  // Check 1: Max Cost Per Request rule
+  const maxCostLimit = rules.max_cost_per_request;
+  await writeConsoleLine(`[${timestamp}] - Rule: Max Cost Limit ($${maxCostLimit.toFixed(2)}) Check...`, 400);
+  let isCostBlocked = costVal > maxCostLimit;
+  if (isCostBlocked) {
+    await writeConsoleLine(`[${timestamp}] ❌ <span class="text-red-400 font-semibold">POLICY FAILURE:</span> Cost $${costVal.toFixed(2)} exceeds Max Request Limit of $${maxCostLimit.toFixed(2)}`, 300);
+  } else {
+    await writeConsoleLine(`[${timestamp}] ✓ Policy check passed: Cost is within request limits`, 200);
+  }
+  
+  // Check 2: API Trust score rule
+  const minTrustLimit = rules.min_trust_score;
+  await writeConsoleLine(`[${timestamp}] - Rule: Minimum Trust Score Check... API score is ${apiDetails.score}% (Threshold: ${minTrustLimit}%)`, 400);
+  let isTrustBlocked = apiDetails.score < minTrustLimit;
+  if (isTrustBlocked) {
+    await writeConsoleLine(`[${timestamp}] ❌ <span class="text-red-400 font-semibold">POLICY FAILURE:</span> Trust score ${apiDetails.score}% is below required ${minTrustLimit}% threshold!`, 300);
+  } else {
+    await writeConsoleLine(`[${timestamp}] ✓ Policy check passed: API provider meets trust requirements`, 200);
+  }
+  
+  // Check 3: Agent Budget cap rule
+  const currentSpent = budgetDetails.spent;
+  const budgetLimit = budgetDetails.limit;
+  await writeConsoleLine(`[${timestamp}] - Rule: Agent Budget Shield Check... Remaining: $${(budgetLimit - currentSpent).toFixed(2)} (Spent: $${currentSpent.toFixed(2)} / $${budgetLimit.toFixed(2)})`, 400);
+  let isBudgetBlocked = (currentSpent + costVal) > budgetLimit;
+  if (isBudgetBlocked) {
+    await writeConsoleLine(`[${timestamp}] ❌ <span class="text-red-400 font-semibold">POLICY FAILURE:</span> Transaction of $${costVal.toFixed(2)} exceeds Agent remaining budget of $${(budgetLimit - currentSpent).toFixed(2)}!`, 300);
+  } else {
+    await writeConsoleLine(`[${timestamp}] ✓ Policy check passed: Agent has sufficient remaining budget`, 200);
+  }
+  
+  // Final Verdict
+  const isBlocked = isCostBlocked || isTrustBlocked || isBudgetBlocked;
+  let verdictBadge = '';
+  
+  if (isBlocked) {
+    let reason = '';
+    if (isCostBlocked) reason = `Exceeded Max Request Cost Limit ($${maxCostLimit.toFixed(2)})`;
+    else if (isTrustBlocked) reason = `API Trust Score (${apiDetails.score}%) below threshold (${minTrustLimit}%)`;
+    else if (isBudgetBlocked) reason = `Exceeded Agent Daily Budget Cap ($${budgetLimit.toFixed(2)})`;
+    
+    await writeConsoleLine(`[${timestamp}] 🚨 <span class="text-red-500 font-bold">VERDICT: TRANSACTION BLOCKED</span>`, 500, true, true);
+    await writeConsoleLine(`[${timestamp}] Reason: ${reason}`, 100, false, true);
+    
+    verdictBadge = `<span class="bg-red-900/50 border border-red-800 text-red-400 font-bold px-3 py-1.5 rounded-lg text-xs font-sans tracking-wide">🛑 BLOCKED</span>`;
+    
+    // Add to Timeline as Blocked
+    const newTx = { status: 'Blocked', agent, api: apiDetails.name, task: isCostBlocked ? 'Fine-Tuning Execution' : (isTrustBlocked ? 'Endpoint query' : 'Agent execution task'), fee: '$0.00', time: timestamp };
+    SAMPLE_TX.unshift(newTx);
+    if(SAMPLE_TX.length>5) SAMPLE_TX.pop();
+    renderTx(SAMPLE_TX);
+    
+    // Increment metric blocked count
+    const blkElement = document.getElementById('metricBlocked');
+    if (blkElement) {
+      const currentBlk = parseInt(blkElement.textContent) || 0;
+      blkElement.textContent = currentBlk + 1;
+    }
+    
+    showToast(`Shield blocked request: ${reason}`, 'error');
+  } else {
+    // Approve and update state
+    await writeConsoleLine(`[${timestamp}] 💰 Locking fund allocation on smart contract...`, 400);
+    await writeConsoleLine(`[${timestamp}] 🔗 Transaction signature verified on Sepolia Testnet.`, 300);
+    await writeConsoleLine(`[${timestamp}] 🔓 Routing request to ${apiDetails.name} API gateway...`, 300);
+    await writeConsoleLine(`[${timestamp}] 🚀 API responded with status 200 OK. Dynamic route saved 4.2% on spot rates.`, 300);
+    await writeConsoleLine(`[${timestamp}] 🎉 <span class="text-emerald-400 font-bold">VERDICT: TRANSACTION APPROVED</span>`, 300, true);
+    
+    verdictBadge = `<span class="bg-emerald-900/50 border border-emerald-800 text-emerald-400 font-bold px-3 py-1.5 rounded-lg text-xs font-sans tracking-wide">✓ APPROVED</span>`;
+    
+    // Add to Timeline as Approved
+    const newTx = { status: 'Approved', agent, api: apiDetails.name, task: costVal > 0.1 ? 'Large Context Synthesis' : 'Standard API Query', fee: '$' + costVal.toFixed(4), time: timestamp };
+    SAMPLE_TX.unshift(newTx);
+    if(SAMPLE_TX.length>5) SAMPLE_TX.pop();
+    renderTx(SAMPLE_TX);
+    
+    // Update local budget spent
+    budgetDetails.spent += costVal;
+    
+    // Re-render UI list & bars
+    renderAgentBudgetsUI();
+    
+    // Update metrics
+    const spentElement = document.getElementById('metricSpent');
+    if (spentElement) {
+      const currentSpentVal = parseFloat(spentElement.textContent.replace('$', '')) || 0;
+      spentElement.textContent = '$' + (currentSpentVal + costVal).toFixed(2);
+    }
+    const appElement = document.getElementById('metricApproved');
+    if (appElement) {
+      const currentAppVal = parseInt(appElement.textContent.replace(',', '')) || 0;
+      appElement.textContent = (currentAppVal + 1).toLocaleString();
+    }
+    
+    showToast(`Request authorized and routed successfully!`, 'info');
+  }
+  
+  document.getElementById('simVerdictBadge').innerHTML = verdictBadge;
+  btn.disabled = false;
+  btn.innerHTML = '<i class="bx bx-play-circle"></i> Fire Request';
+}
+
+function renderAgentBudgetsUI() {
+  const container = document.getElementById('agentBudgets');
+  if (!container) return;
+  container.innerHTML = `
+    <div class="flex items-center gap-3">
+      <div class="agent-avatar">P</div>
+      <div class="flex-1">
+        <div class="flex justify-between text-sm mb-1.5">
+          <span class="font-medium text-gray-800">Procurement Bot</span>
+          <span class="text-gray-500 text-xs">$${agentBudgetsState["Procurement Bot"].spent.toFixed(2)} / $500</span>
+        </div>
+        <div class="budget-bar-track"><div class="budget-bar-fill bg-indigo-500" style="width:${(agentBudgetsState["Procurement Bot"].spent / 500 * 100).toFixed(0)}%"></div></div>
+      </div>
+    </div>
+    <div class="flex items-center gap-3">
+      <div class="agent-avatar" style="background:linear-gradient(135deg,#f59e0b,#ef4444)">M</div>
+      <div class="flex-1">
+        <div class="flex justify-between text-sm mb-1.5">
+          <span class="font-medium text-gray-800">Marketing Automator</span>
+          <span class="text-gray-500 text-xs">$${agentBudgetsState["Marketing Automator"].spent.toFixed(2)} / $1200</span>
+        </div>
+        <div class="budget-bar-track"><div class="budget-bar-fill bg-emerald-500" style="width:${(agentBudgetsState["Marketing Automator"].spent / 1200 * 100).toFixed(0)}%"></div></div>
+      </div>
+    </div>
+    <div class="flex items-center gap-3">
+      <div class="agent-avatar" style="background:linear-gradient(135deg,#10b981,#0891b2)">D</div>
+      <div class="flex-1">
+        <div class="flex justify-between text-sm mb-1.5">
+          <span class="font-medium text-gray-800">DevOps Agent</span>
+          <span class="text-gray-500 text-xs">$${agentBudgetsState["DevOps Agent"].spent.toFixed(2)} / $800</span>
+        </div>
+        <div class="budget-bar-track"><div class="budget-bar-fill bg-amber-500" style="width:${(agentBudgetsState["DevOps Agent"].spent / 800 * 100).toFixed(0)}%"></div></div>
+      </div>
+    </div>
+  `;
+}
+
+function exportCSV() {
+  const rows = [['Status','Agent','API','Task','Fee','Time']];
+  SAMPLE_TX.forEach(t => rows.push([t.status,t.agent,t.api,t.task,t.fee,t.time]));
+  const csv = rows.map(r=>r.join(',')).join('\n');
+  const a = document.createElement('a'); a.href='data:text/csv,'+encodeURIComponent(csv);
+  a.download='omnigate_transactions.csv'; a.click();
+}
+
+function showToast(msg, type='info') {
+  const t = document.createElement('div'); t.className='toast';
+  t.innerHTML=`<i class='bx ${type==='error'?'bx-error-circle text-red-400':'bx-check-circle text-emerald-400'}'></i> ${msg}`;
+  document.body.appendChild(t); setTimeout(()=>t.remove(),3000);
+}
+
+// Init & polling
+loadTransactions(); loadMetrics();
+setInterval(()=>{ loadTransactions(); loadMetrics(); }, 3000);
+</script>
+
+<!-- Live Simulation Modal -->
+<div id="simConsoleModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.6);backdrop-filter:blur(4px);z-index:400;align-items:center;justify-content:center;padding:16px;">
+  <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col font-mono" style="height:480px;">
+    <!-- Terminal Header -->
+    <div class="bg-slate-950 px-4 py-3 flex items-center justify-between border-b border-slate-800">
+      <div class="flex items-center gap-2">
+        <span class="w-3 h-3 rounded-full bg-red-500 inline-block"></span>
+        <span class="w-3 h-3 rounded-full bg-yellow-500 inline-block"></span>
+        <span class="w-3 h-3 rounded-full bg-green-500 inline-block"></span>
+      </div>
+      <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider">OmniGate AI Smart Shield Console</span>
+      <div class="w-12"></div>
+    </div>
+    
+    <!-- Terminal Body / Console Logs -->
+    <div class="flex-1 p-5 text-slate-300 text-sm overflow-y-auto space-y-2 bg-slate-950" id="consoleBody">
+      <!-- Lines will be dynamically typed here -->
+    </div>
+    
+    <!-- Terminal Footer -->
+    <div class="bg-slate-900 border-t border-slate-800 p-4 flex items-center justify-between">
+      <div class="flex items-center gap-2" id="simVerdictBadge">
+        <!-- Verdict will go here -->
+      </div>
+      <button onclick="closeSimConsole()" class="bg-slate-800 text-white font-semibold text-xs px-4 py-2 rounded-lg hover:bg-slate-700 transition font-sans">Close Console</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

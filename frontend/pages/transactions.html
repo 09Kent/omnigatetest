@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Transactions — OmniGate AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/styles.css"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body{font-family:'Inter',sans-serif;background:#f8fafc;}
+    .filter-input{border:1px solid #e5e7eb;border-radius:8px;padding:8px 12px 8px 34px;font-size:13px;outline:none;font-family:'Inter',sans-serif;transition:border-color .2s;}
+    .filter-input:focus{border-color:#4f46e5;}
+    .filter-select{border:1px solid #e5e7eb;border-radius:8px;padding:8px 28px 8px 12px;font-size:13px;outline:none;font-family:'Inter',sans-serif;background:#fff;cursor:pointer;}
+    .page-btn{border:1px solid #e5e7eb;border-radius:6px;padding:5px 10px;font-size:13px;font-weight:500;cursor:pointer;background:#fff;transition:background .15s;}
+    .page-btn:hover,.page-btn.active{background:#111827;color:#fff;border-color:#111827;}
+    .dyn-price{font-weight:600;color:#111827;}
+    .spot-badge{font-size:11px;font-weight:600;color:#10b981;}
+  </style>
+</head>
+<body class="app-layout">
+
+<!-- SIDEBAR -->
+<aside style="width:220px;position:fixed;top:0;left:0;bottom:0;z-index:100;background:#0f172a;display:flex;flex-direction:column;">
+  <div class="p-5" style="border-bottom:1px solid rgba(255,255,255,.1)">
+    <a href="landing.html" class="flex items-center gap-2 font-bold text-white text-base">
+      <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:rgba(255,255,255,.1)"><i class='bx bx-diamond text-white'></i></div>
+      OmniGate AI
+    </a>
+  </div>
+  <nav class="flex-1 p-3 space-y-1 mt-2">
+    <a href="dashboard.html" class="sidebar-nav-item"><i class='bx bx-grid-alt'></i> Dashboard</a>
+    <a href="agents.html" class="sidebar-nav-item"><i class='bx bx-bot'></i> Agents</a>
+    <a href="transactions.html" class="sidebar-nav-item active"><i class='bx bx-transfer'></i> Transactions</a>
+    <a href="apis-trust.html" class="sidebar-nav-item"><i class='bx bx-shield-quarter'></i> APIs &amp; Trust</a>
+    <a href="budget-rules.html" class="sidebar-nav-item"><i class='bx bx-slider-alt'></i> Budget Rules</a>
+  </nav>
+  <div class="p-3" style="border-top:1px solid rgba(255,255,255,.1)">
+    <a href="settings.html" class="sidebar-nav-item"><i class='bx bx-cog'></i> Settings</a>
+    <a href="login.html" class="sidebar-nav-item" onclick="localStorage.clear()"><i class='bx bx-log-out'></i> Logout</a>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main-content" style="min-height:100vh;">
+  <header class="topbar">
+    <div></div>
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-bold text-sm" id="userAvatar">A</div>
+      <div><p class="text-sm font-semibold text-gray-900" id="userName">Alex Rivera</p><p class="text-xs text-gray-400" id="userPlan">Pro Plan</p></div>
+    </div>
+  </header>
+
+  <div class="page-content flex-1">
+    <!-- Header -->
+    <div class="flex items-start justify-between mb-6">
+      <div>
+        <h1 class="text-2xl font-bold text-gray-900">Transactions</h1>
+        <p class="text-sm text-gray-500 mt-1">Monitoring 1,240 financial events across 12 active agents. <i class='bx bx-info-circle text-gray-400'></i></p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="exportCSV()" class="flex items-center gap-1.5 border border-gray-200 text-gray-600 text-sm font-medium px-3 py-2 rounded-lg hover:bg-gray-50 transition">
+          <i class='bx bx-export'></i> Export CSV
+        </button>
+        <button class="flex items-center gap-1.5 bg-gray-900 text-white text-sm font-semibold px-3 py-2 rounded-lg hover:bg-gray-700 transition">
+          <i class='bx bx-filter-alt'></i> Advanced View
+        </button>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="bg-white border border-gray-200 rounded-xl p-4 mb-4 flex flex-wrap gap-3 items-center">
+      <div class="relative flex-1 min-w-48">
+        <i class='bx bx-search text-gray-400' style="position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:16px;"></i>
+        <input id="searchInput" type="text" class="filter-input w-full" placeholder="Search by task, API, or transaction ID..." oninput="filterTx()"/>
+      </div>
+      <select id="statusFilter" class="filter-select" onchange="filterTx()">
+        <option value="">All Statuses</option>
+        <option>Approved</option><option>Blocked</option><option>Retried</option>
+      </select>
+      <select id="agentFilter" class="filter-select" onchange="filterTx()">
+        <option value="">All Agents</option>
+        <option>MarketAnalyzer</option><option>AutoSupport</option><option>DevOps-Sync</option><option>Researcher-Alpha</option>
+      </select>
+      <button class="flex items-center gap-1 border border-gray-200 text-gray-600 text-sm px-3 py-2 rounded-lg hover:bg-gray-50">
+        <i class='bx bx-calendar'></i> Last 30 Days
+      </button>
+      <button onclick="clearFilters()" class="text-sm text-gray-500 hover:text-gray-800 font-medium">Clear Filters</button>
+    </div>
+
+    <!-- Table -->
+    <div class="bg-white border border-gray-200 rounded-xl overflow-hidden mb-4">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Status <i class='bx bx-sort-alt-2 text-gray-400'></i></th>
+            <th>AGENT</th>
+            <th>API PROVIDER</th>
+            <th>TASK / PURPOSE</th>
+            <th>BASE FEE</th>
+            <th>DYN. PRICE</th>
+            <th>TIMESTAMP</th>
+          </tr>
+        </thead>
+        <tbody id="txBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="flex items-center justify-between mb-6">
+      <span class="text-sm text-gray-500" id="paginationInfo">Showing 1 to 6 of 1,240 transactions</span>
+      <div class="flex items-center gap-1" id="paginationBtns">
+        <button class="page-btn" onclick="prevPage()">‹ Previous</button>
+        <button class="page-btn active">1</button>
+        <button class="page-btn" onclick="goPage(2)">2</button>
+        <button class="page-btn" onclick="goPage(3)">3</button>
+        <span class="text-gray-400 px-2">...</span>
+        <button class="page-btn" onclick="goPage(48)">48</button>
+        <button class="page-btn" onclick="nextPage()">Next ›</button>
+      </div>
+    </div>
+
+    <!-- Footer Stats -->
+    <div class="grid grid-cols-3 gap-4">
+      <div class="bg-white border border-gray-200 rounded-xl p-5">
+        <p class="text-xs text-gray-500 font-semibold tracking-wide mb-1">TOTAL VOLUME (24H)</p>
+        <p class="text-2xl font-bold text-gray-900">$14.22</p>
+      </div>
+      <div class="bg-white border border-gray-200 rounded-xl p-5">
+        <p class="text-xs text-gray-500 font-semibold tracking-wide mb-1">APPROVAL RATE</p>
+        <p class="text-2xl font-bold text-emerald-600">98.4%</p>
+      </div>
+      <div class="bg-white border border-gray-200 rounded-xl p-5">
+        <p class="text-xs text-gray-500 font-semibold tracking-wide mb-1">SAVINGS (DYNAMIC PRICING)</p>
+        <p class="text-2xl font-bold text-indigo-600">+$0.18</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-gray-100 bg-white py-10 px-8">
+    <div class="grid grid-cols-4 gap-8">
+      <div>
+        <div class="flex items-center gap-2 font-bold mb-2">
+          <div class="w-7 h-7 bg-gray-900 rounded-lg flex items-center justify-center"><i class='bx bx-diamond text-white text-sm'></i></div>
+          OmniGate AI
+        </div>
+        <p class="text-xs text-gray-500">The intelligent layer for AI-driven payments. Secure, monitored, and optimized.</p>
+        <div class="flex gap-3 mt-3 text-gray-400"><i class='bx bxl-twitter text-xl'></i><i class='bx bxl-github text-xl'></i><i class='bx bxl-linkedin text-xl'></i></div>
+      </div>
+      <div><p class="font-semibold text-sm mb-3">Product</p><ul class="space-y-1.5 text-sm text-gray-500"><li>Smart Budget Shield</li><li>Dynamic Pricing</li><li>Trust Scoring</li><li>AutoPay Retry</li></ul></div>
+      <div><p class="font-semibold text-sm mb-3">Company</p><ul class="space-y-1.5 text-sm text-gray-500"><li>About Us</li><li>Careers</li><li>Security</li><li>Privacy</li></ul></div>
+      <div><p class="font-semibold text-sm mb-3">Newsletter</p><p class="text-xs text-gray-500 mb-3">Get the latest on AI agent economies.</p><div class="flex gap-2"><input type="email" placeholder="Email address" class="border border-gray-200 rounded-lg px-3 py-2 text-sm flex-1 outline-none"/><button class="bg-gray-900 text-white px-3 py-2 rounded-lg text-sm font-semibold">Join</button></div></div>
+    </div>
+    <div class="border-t border-gray-100 mt-6 pt-4 flex justify-between text-xs text-gray-400">
+      <span>© 2024 OmniGate AI. All rights reserved.</span>
+      <div class="flex gap-4"><a href="#">Terms of Service</a><a href="#">Privacy Policy</a><a href="#">Cookie Policy</a></div>
+    </div>
+  </footer>
+</div>
+
+<script>
+const user = JSON.parse(localStorage.getItem('omnigate_user')||'{}');
+if(user.name){ document.getElementById('userName').textContent=user.name; document.getElementById('userAvatar').textContent=user.name[0]; document.getElementById('userPlan').textContent=user.plan||'Pro Plan'; }
+
+const ALL_TX = [
+  { id:'TX-001', status:'Approved', agent:'MarketAnalyzer', provider:'OpenAI GPT-4o', gateway:'GATEWAY ALPHA-1', task:'Processing quarterly financial', baseFee:'$0.0420', dynPrice:'$0.0398', spot:'-2%', ts:'Oct 24, 14:22:01' },
+  { id:'TX-002', status:'Blocked',  agent:'AutoSupport', provider:'Anthropic Claude 3.5', gateway:'GATEWAY ALPHA-1', task:'Emergency customer', baseFee:'$0.0150', dynPrice:'$0.0150', spot:'-2%', ts:'Oct 24, 14:19:45' },
+  { id:'TX-003', status:'Approved', agent:'DevOps-Sync', provider:'GitHub Copilot API', gateway:'GATEWAY ALPHA-1', task:'Infrastructure as Code', baseFee:'$0.0080', dynPrice:'$0.0075', spot:'-2%', ts:'Oct 24, 14:15:12' },
+  { id:'TX-004', status:'Retried',  agent:'Researcher-Alpha', provider:'Perplexity Online', gateway:'GATEWAY ALPHA-1', task:'Deep web synthesis for', baseFee:'$0.1200', dynPrice:'$0.1150', spot:'-2%', ts:'Oct 24, 14:02:33' },
+  { id:'TX-005', status:'Approved', agent:'MarketAnalyzer', provider:'Mistral Large 2', gateway:'GATEWAY ALPHA-1', task:'Translation of localized', baseFee:'$0.0210', dynPrice:'$0.0190', spot:'-2%', ts:'Oct 24, 13:55:09' },
+  { id:'TX-006', status:'Approved', agent:'Researcher-Alpha', provider:'Google Gemini Pro', gateway:'GATEWAY ALPHA-1', task:'Multi-modal vision analysis', baseFee:'$0.0850', dynPrice:'$0.0820', spot:'-2%', ts:'Oct 24, 13:48:21' },
+];
+
+let filtered = [...ALL_TX];
+let currentPage = 1;
+
+function badgeHtml(s){
+  if(s==='Approved') return '<span class="badge badge-approved">Approved</span>';
+  if(s==='Blocked')  return '<span class="badge badge-blocked">Blocked</span>';
+  return '<span class="badge badge-retried">Retried</span>';
+}
+
+function renderTx() {
+  const tbody = document.getElementById('txBody');
+  tbody.innerHTML = '';
+  filtered.forEach((tx,i) => {
+    const tr = document.createElement('tr');
+    tr.style.animationDelay = (i*0.05)+'s';
+    tr.innerHTML = `
+      <td>${badgeHtml(tx.status)}</td>
+      <td><div class="flex items-center gap-2">
+        <div class="agent-avatar" style="width:28px;height:28px;font-size:11px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;">${tx.agent[0]}</div>
+        <span class="font-medium text-gray-800 text-sm">${tx.agent}</span>
+      </div></td>
+      <td><div class="text-sm font-medium text-gray-800">${tx.provider}</div><div class="text-xs text-gray-400">${tx.gateway}</div></td>
+      <td class="text-sm text-gray-600">${tx.task}</td>
+      <td class="text-sm text-gray-600">${tx.baseFee}</td>
+      <td><div class="dyn-price text-sm">${tx.dynPrice}</div><div class="spot-badge">Spot ${tx.spot}</div></td>
+      <td class="text-sm text-gray-500">${tx.ts}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function filterTx() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const s = document.getElementById('statusFilter').value;
+  const a = document.getElementById('agentFilter').value;
+  filtered = ALL_TX.filter(tx =>
+    (!q || tx.provider.toLowerCase().includes(q) || tx.task.toLowerCase().includes(q) || tx.id.toLowerCase().includes(q)) &&
+    (!s || tx.status === s) &&
+    (!a || tx.agent === a)
+  );
+  renderTx();
+}
+
+function clearFilters() {
+  document.getElementById('searchInput').value='';
+  document.getElementById('statusFilter').value='';
+  document.getElementById('agentFilter').value='';
+  filtered = [...ALL_TX]; renderTx();
+}
+
+function exportCSV() {
+  const rows = [['Status','Agent','API Provider','Task','Base Fee','Dyn Price','Timestamp']];
+  filtered.forEach(t=>rows.push([t.status,t.agent,t.provider,t.task,t.baseFee,t.dynPrice,t.ts]));
+  const csv = rows.map(r=>r.join(',')).join('\n');
+  const a = document.createElement('a'); a.href='data:text/csv,'+encodeURIComponent(csv);
+  a.download='transactions.csv'; a.click();
+}
+
+function prevPage(){ if(currentPage>1){currentPage--; renderTx();} }
+function nextPage(){ currentPage++; renderTx(); }
+function goPage(n){ currentPage=n; renderTx(); }
+
+function showToast(msg,type='info'){
+  const t=document.createElement('div');t.className='toast';
+  t.innerHTML=`<i class='bx ${type==='error'?'bx-error-circle text-red-400':'bx-check-circle text-emerald-400'}'></i> ${msg}`;
+  document.body.appendChild(t);setTimeout(()=>t.remove(),3000);
+}
+
+renderTx();
+</script>
+</body>
+</html>

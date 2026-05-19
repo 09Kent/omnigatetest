@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>APIs &amp; Trust — OmniGate AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/styles.css"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body{font-family:'Inter',sans-serif;background:#f8fafc;}
+    .api-row{display:flex;align-items:center;padding:16px 0;border-bottom:1px solid #f3f4f6;gap:12px;}
+    .api-row:last-child{border:none;}
+    .status-pill-active{background:#d1fae5;color:#065f46;font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;display:inline-flex;align-items:center;gap:4px;}
+    .status-pill-warning{background:#fef3c7;color:#92400e;font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;}
+    .status-pill-blocked{background:#fee2e2;color:#991b1b;font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;}
+    .metric-card-sm{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:20px;}
+    .faq-item{border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;margin-bottom:8px;}
+    .faq-q{padding:16px;font-size:14px;font-weight:600;cursor:pointer;display:flex;justify-content:space-between;align-items:center;background:#fff;}
+    .faq-a{padding:0 16px;font-size:13px;color:#6b7280;max-height:0;overflow:hidden;transition:max-height .3s,padding .3s;}
+    .faq-a.open{max-height:200px;padding:12px 16px;}
+  </style>
+</head>
+<body class="app-layout">
+
+<aside style="width:220px;position:fixed;top:0;left:0;bottom:0;z-index:100;background:#0f172a;display:flex;flex-direction:column;">
+  <div class="p-5" style="border-bottom:1px solid rgba(255,255,255,.1)">
+    <a href="landing.html" class="flex items-center gap-2 font-bold text-white text-base">
+      <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:rgba(255,255,255,.1)"><i class='bx bx-diamond text-white'></i></div>OmniGate AI
+    </a>
+  </div>
+  <nav class="flex-1 p-3 space-y-1 mt-2">
+    <a href="dashboard.html" class="sidebar-nav-item"><i class='bx bx-grid-alt'></i> Dashboard</a>
+    <a href="agents.html" class="sidebar-nav-item"><i class='bx bx-bot'></i> Agents</a>
+    <a href="transactions.html" class="sidebar-nav-item"><i class='bx bx-transfer'></i> Transactions</a>
+    <a href="apis-trust.html" class="sidebar-nav-item active"><i class='bx bx-shield-quarter'></i> APIs &amp; Trust</a>
+    <a href="budget-rules.html" class="sidebar-nav-item"><i class='bx bx-slider-alt'></i> Budget Rules</a>
+  </nav>
+  <div class="p-3" style="border-top:1px solid rgba(255,255,255,.1)">
+    <a href="settings.html" class="sidebar-nav-item"><i class='bx bx-cog'></i> Settings</a>
+    <a href="login.html" class="sidebar-nav-item" onclick="localStorage.clear()"><i class='bx bx-log-out'></i> Logout</a>
+  </div>
+</aside>
+
+<div class="main-content" style="min-height:100vh;">
+  <header class="topbar">
+    <div class="flex items-center gap-3 text-xs text-gray-400">
+      <span>APIs &amp; Performance Monitoring</span>
+    </div>
+    <div class="flex items-center gap-3">
+      <button class="p-2 text-gray-500 hover:text-gray-700"><i class='bx bx-search text-xl'></i></button>
+      <button class="p-2 text-gray-500 hover:text-gray-700"><i class='bx bx-bell text-xl'></i></button>
+      <div class="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-bold text-sm" id="userAvatar">A</div>
+    </div>
+  </header>
+
+  <div class="page-content flex-1">
+    <!-- Header -->
+    <div class="flex items-start justify-between mb-6">
+      <div>
+        <h1 class="text-2xl font-bold text-gray-900">APIs &amp; Trust</h1>
+        <p class="text-sm text-gray-500 mt-1">Monitor reliability and performance of your connected AI models.</p>
+      </div>
+      <div class="flex gap-2">
+        <button class="flex items-center gap-1.5 border border-gray-200 text-gray-600 text-sm font-medium px-3 py-2 rounded-lg hover:bg-gray-50"><i class='bx bx-book-open'></i> Docs</button>
+        <button onclick="openAddAPI()" class="flex items-center gap-1.5 bg-indigo-600 text-white text-sm font-semibold px-3 py-2 rounded-lg hover:bg-indigo-700 transition"><i class='bx bx-plus'></i> Add API</button>
+      </div>
+    </div>
+
+    <!-- Metric Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div class="metric-card-sm fade-in">
+        <div class="flex items-center justify-between mb-2">
+          <div class="w-9 h-9 bg-indigo-50 rounded-lg flex items-center justify-center"><i class='bx bx-shield text-indigo-500 text-lg'></i></div>
+          <span class="metric-delta-pos">+2.4%</span>
+        </div>
+        <p class="text-xs text-gray-500 mb-0.5">Overall Trust Score</p>
+        <p class="text-2xl font-bold text-gray-900">84/100</p>
+      </div>
+      <div class="metric-card-sm fade-in-delay-1">
+        <div class="flex items-center justify-between mb-2">
+          <div class="w-9 h-9 bg-emerald-50 rounded-lg flex items-center justify-center"><i class='bx bx-pulse text-emerald-500 text-lg'></i></div>
+          <span class="metric-delta-pos">+0.8%</span>
+        </div>
+        <p class="text-xs text-gray-500 mb-0.5">Avg. Success Rate</p>
+        <p class="text-2xl font-bold text-gray-900">97.2%</p>
+      </div>
+      <div class="metric-card-sm fade-in-delay-2">
+        <div class="flex items-center justify-between mb-2">
+          <div class="w-9 h-9 bg-blue-50 rounded-lg flex items-center justify-center"><i class='bx bx-layer text-blue-500 text-lg'></i></div>
+          <span class="text-xs font-semibold text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">Stable</span>
+        </div>
+        <p class="text-xs text-gray-500 mb-0.5">Active Connections</p>
+        <p class="text-2xl font-bold text-gray-900">12 Models</p>
+      </div>
+      <div class="metric-card-sm fade-in-delay-3">
+        <div class="flex items-center justify-between mb-2">
+          <div class="w-9 h-9 bg-amber-50 rounded-lg flex items-center justify-center"><i class='bx bx-dollar text-amber-500 text-lg'></i></div>
+          <span class="metric-delta-neg">-12%</span>
+        </div>
+        <p class="text-xs text-gray-500 mb-0.5">Monthly Spend</p>
+        <p class="text-2xl font-bold text-gray-900">$1,482.50</p>
+      </div>
+    </div>
+
+    <!-- Connected Models Table -->
+    <div class="bg-white border border-gray-200 rounded-xl p-6 mb-6">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="font-bold text-gray-900">Connected Models</h2>
+          <p class="text-xs text-gray-500 mt-0.5">Comprehensive list of all AI endpoints and their current trust metrics.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="relative">
+            <i class='bx bx-search text-gray-400' style="position:absolute;left:10px;top:50%;transform:translateY(-50%);"></i>
+            <input type="text" id="apiSearch" placeholder="Search APIs..." oninput="filterAPIs()" class="border border-gray-200 rounded-lg pl-8 pr-3 py-2 text-sm outline-none focus:border-indigo-400" style="width:200px;"/>
+          </div>
+          <button class="border border-gray-200 p-2 rounded-lg hover:bg-gray-50 text-gray-500"><i class='bx bx-filter-alt'></i></button>
+        </div>
+      </div>
+
+      <!-- Table Header -->
+      <div class="grid gap-3 text-xs font-semibold text-gray-400 uppercase tracking-wide border-b border-gray-100 pb-3 mb-2" style="grid-template-columns:2fr 2fr 1fr 1.2fr 1fr auto;">
+        <span>API Name</span><span>Trust Score <i class='bx bx-info-circle'></i></span><span>Success Rate</span><span>Avg Price</span><span>Status</span><span>Actions</span>
+      </div>
+
+      <div id="apiList"></div>
+
+      <p class="text-xs text-gray-400 mt-4">Showing <span id="apiCount">5</span> of 5 connected models — <a href="#" class="text-indigo-600 font-semibold">View full audit log &rsaquo;</a></p>
+    </div>
+
+    <!-- Trust Tips -->
+    <div class="bg-white border border-gray-200 rounded-xl p-6 mb-6">
+      <h2 class="font-bold text-gray-900 mb-4">Trust Monitoring Tips</h2>
+      <div id="faqList">
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)"><span>How can I improve a low trust score?</span><i class='bx bx-chevron-down'></i></div>
+          <div class="faq-a">Improve trust scores by ensuring your API consistently returns 2xx responses, maintains stable pricing, and has low latency. OmniGate automatically adjusts scores based on a 30-day rolling window of behavior.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)"><span>Can I automate blocking of low-trust APIs?</span><i class='bx bx-chevron-down'></i></div>
+          <div class="faq-a">Yes! Go to Budget Rules and set a Minimum Trust Score Threshold. Any API falling below that score will be automatically blocked until their score recovers. You can also whitelist specific APIs regardless of score.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="border-t border-gray-100 bg-white py-4 px-8 flex justify-between items-center text-xs text-gray-400">
+    <span>© 2024 OmniGate AI. All rights reserved.</span>
+    <div class="flex gap-4"><a href="#">Status</a><a href="#">API Docs</a><a href="#">Support</a></div>
+  </footer>
+</div>
+
+<!-- Add API Modal -->
+<div id="addAPIModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:300;align-items:center;justify-content:center;">
+  <div class="bg-white rounded-2xl p-8 w-full max-w-md shadow-2xl">
+    <h2 class="text-xl font-bold mb-4">Add New API</h2>
+    <div class="space-y-4">
+      <div><label class="text-sm font-medium text-gray-700 block mb-1">API Name</label><input type="text" class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-indigo-400" placeholder="e.g. My Custom API"/></div>
+      <div><label class="text-sm font-medium text-gray-700 block mb-1">Provider</label><input type="text" class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none" placeholder="e.g. OpenAI"/></div>
+      <div><label class="text-sm font-medium text-gray-700 block mb-1">Avg Price per 1k tokens ($)</label><input type="number" step="0.001" class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none" placeholder="0.01"/></div>
+      <div class="flex gap-2 pt-2">
+        <button onclick="closeAddAPI()" class="flex-1 border border-gray-200 text-gray-700 font-semibold py-2.5 rounded-lg text-sm">Cancel</button>
+        <button onclick="saveAPI()" class="flex-1 bg-indigo-600 text-white font-semibold py-2.5 rounded-lg text-sm hover:bg-indigo-700">Add API</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const user=JSON.parse(localStorage.getItem('omnigate_user')||'{}');
+if(user.name){document.getElementById('userAvatar').textContent=user.name[0];}
+
+const APIS=[
+  {name:'GPT-4 Turbo',provider:'OpenAI',score:98,success:'99.9%',price:'$0.01 / 1k tokens',status:'active'},
+  {name:'Claude 3 Opus',provider:'Anthropic',score:94,success:'99.5%',price:'$0.015 / 1k tokens',status:'active'},
+  {name:'Llama 3 70B',provider:'Meta (via Groq)',score:88,success:'98.2%',price:'$0.002 / 1k tokens',status:'active'},
+  {name:'Gemini 1.5 Pro',provider:'Google',score:32,success:'84.5%',price:'$0.007 / 1k tokens',status:'warning'},
+  {name:'Mistral Large',provider:'Mistral AI',score:15,success:'42.1%',price:'$0.008 / 1k tokens',status:'blocked'},
+];
+
+let filtered=[...APIS];
+
+function scoreColor(s){return s>=80?'#10b981':s>=60?'#3b82f6':s>=40?'#f59e0b':'#ef4444';}
+function statusHtml(s){
+  if(s==='active') return `<div class="status-pill-active"><span style="width:6px;height:6px;background:#10b981;border-radius:50%;display:inline-block;"></span> active</div>`;
+  if(s==='warning') return `<div class="status-pill-warning">warning</div>`;
+  return `<div class="status-pill-blocked">blocked</div>`;
+}
+function providerIcon(providerName, status) {
+  const p = providerName.toLowerCase();
+  let slug = '';
+  if (p.includes('openai')) { slug = 'openai'; }
+  else if (p.includes('anthropic')) { slug = 'anthropic'; }
+  else if (p.includes('meta')) { slug = 'meta'; }
+  else if (p.includes('google') || p.includes('gemini')) { slug = 'googlegemini'; }
+  else if (p.includes('mistral')) { slug = 'mistralai'; }
+
+  if (slug) {
+    return `<div style="width:32px;height:32px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;display:flex;align-items:center;justify-content:center;padding:5px;"><img src="https://cdn.simpleicons.org/${slug}" style="width:100%;height:100%;object-fit:contain;" alt="${providerName}"/></div>`;
+  }
+  return status==='warning'||status==='blocked'?'<div style="width:32px;height:32px;border-radius:8px;background:#fef3c7;display:flex;align-items:center;justify-content:center;"><i class="bx bx-error text-amber-500"></i></div>':'<div style="width:32px;height:32px;border-radius:8px;background:#ede9fe;display:flex;align-items:center;justify-content:center;"><i class="bx bx-pulse text-indigo-500"></i></div>';
+}
+
+function renderAPIs(){
+  const list=document.getElementById('apiList');
+  list.innerHTML='';
+  filtered.forEach((api,i)=>{
+    const c=scoreColor(api.score);
+    const row=document.createElement('div');
+    row.className='api-row fade-in';
+    row.style.animationDelay=(i*.06)+'s';
+    row.style.cssText+='grid-template-columns:2fr 2fr 1fr 1.2fr 1fr auto;display:grid;align-items:center;';
+    row.innerHTML=`
+      <div class="flex items-center gap-3">${providerIcon(api.provider, api.status)}<div><div class="text-sm font-semibold text-gray-900">${api.name}</div><div class="text-xs text-gray-400">${api.provider}</div></div></div>
+      <div class="flex items-center gap-2">
+        <div style="flex:1;height:6px;background:#f3f4f6;border-radius:99px;overflow:hidden;max-width:120px;"><div style="height:100%;width:${api.score}%;background:${c};border-radius:99px;animation:barGrow .8s ease;"></div></div>
+        <span class="text-sm font-semibold" style="color:${c};">${api.score}</span>
+      </div>
+      <div class="text-sm text-gray-700 font-medium">${api.success}</div>
+      <div class="text-sm text-gray-600">${api.price}</div>
+      <div>${statusHtml(api.status)}</div>
+      <div class="flex gap-1">
+        <button onclick="editAPI('${api.name}')" class="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded"><i class='bx bx-dots-vertical-rounded text-lg'></i></button>
+      </div>`;
+    list.appendChild(row);
+  });
+  document.getElementById('apiCount').textContent=filtered.length;
+}
+
+function filterAPIs(){
+  const q=document.getElementById('apiSearch').value.toLowerCase();
+  filtered=APIS.filter(a=>a.name.toLowerCase().includes(q)||a.provider.toLowerCase().includes(q));
+  renderAPIs();
+}
+
+function toggleFaq(el){
+  const ans=el.nextElementSibling;
+  const icon=el.querySelector('i');
+  ans.classList.toggle('open');
+  icon.style.transform=ans.classList.contains('open')?'rotate(180deg)':'';
+}
+
+function editAPI(name){showToast('Edit '+name+' — coming soon');}
+function openAddAPI(){document.getElementById('addAPIModal').style.display='flex';}
+function closeAddAPI(){document.getElementById('addAPIModal').style.display='none';}
+function saveAPI(){closeAddAPI();showToast('API added successfully!');}
+
+function showToast(msg,type='info'){
+  const t=document.createElement('div');t.className='toast';
+  t.innerHTML=`<i class='bx ${type==='error'?'bx-error-circle text-red-400':'bx-check-circle text-emerald-400'}'></i> ${msg}`;
+  document.body.appendChild(t);setTimeout(()=>t.remove(),3000);
+}
+
+renderAPIs();
+</script>
+</body>
+</html>

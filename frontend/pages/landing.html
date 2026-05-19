@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OmniGate AI — Intelligent AI Payment Gateway</title>
+  <meta name="description"
+    content="The intelligent layer for autonomous agents. Set budgets, verify trust, and monitor every API transaction in real-time." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet" />
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/styles.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { inter: ['Inter', 'sans-serif'] },
+          colors: { brand: '#4f46e5' }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #fff;
+      color: #111827;
+    }
+
+    .hero-gradient {
+      background: radial-gradient(ellipse at 50% 0%, rgba(79, 70, 229, .07) 0%, transparent 70%);
+    }
+
+    .nav-link {
+      transition: color .15s;
+    }
+
+    .nav-link:hover {
+      color: #4f46e5;
+    }
+
+    .cta-dark {
+      background: #111827;
+      color: #fff;
+      transition: background .15s, transform .1s;
+    }
+
+    .cta-dark:hover {
+      background: #1f2937;
+      transform: scale(1.02);
+    }
+
+    .cta-outline {
+      border: 1.5px solid #d1d5db;
+      color: #111827;
+      transition: border-color .15s, transform .1s;
+    }
+
+    .cta-outline:hover {
+      border-color: #111827;
+      transform: scale(1.02);
+    }
+
+    .how-arrow {
+      color: #d1d5db;
+      font-size: 32px;
+    }
+
+    .provider-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid #f3f4f6;
+    }
+
+    .footer-dark {
+      background: #111827;
+      color: #fff;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+    }
+
+    .animate-on-scroll {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity .6s ease, transform .6s ease;
+    }
+
+    .animate-on-scroll.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ── NAV ── -->
+  <nav class="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-sm border-b border-gray-100">
+    <div class="max-w-6xl mx-auto px-6 flex items-center justify-between h-16">
+      <a href="landing.html" class="flex items-center gap-2 font-bold text-lg">
+        <div class="w-8 h-8 bg-gray-900 rounded-lg flex items-center justify-center">
+          <i class='bx bx-diamond text-white text-lg'></i>
+        </div>
+        OmniGate AI
+      </a>
+      <div class="hidden md:flex items-center gap-8 text-sm font-medium text-gray-600">
+        <a href="#features" class="nav-link">Features</a>
+        <a href="#pricing" class="nav-link">Pricing</a>
+        <a href="#how-it-works" class="nav-link">Developers</a>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="login.html" class="text-sm font-medium text-gray-700 hover:text-gray-900">Sign In</a>
+        <a href="signup.html" class="cta-dark text-sm font-semibold px-4 py-2 rounded-lg">Get Started Free</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── HERO ── -->
+  <section class="hero-gradient pt-32 pb-20 text-center px-6">
+    <div class="max-w-4xl mx-auto">
+      <div
+        class="inline-flex items-center gap-2 bg-emerald-50 text-emerald-700 text-xs font-semibold px-3 py-1.5 rounded-full mb-6 border border-emerald-200">
+        <span class="live-dot" style="width:6px;height:6px;background:#10b981;"></span>
+        v2.0 Beta Now Live
+      </div>
+      <h1 class="text-5xl md:text-6xl font-extrabold leading-tight mb-6 fade-in">
+        AI payments,<br /><em class="not-italic" style="font-style:italic;">under control.</em>
+      </h1>
+      <p class="text-gray-500 text-lg max-w-xl mx-auto mb-8 fade-in-delay-1">
+        The intelligent layer for autonomous agents. Set budgets, verify trust, and monitor every API transaction in
+        real-time.
+      </p>
+      <div class="flex items-center justify-center gap-3 mb-12 fade-in-delay-2">
+        <a href="signup.html" class="cta-dark font-semibold px-6 py-3 rounded-lg text-sm">Get Started Free</a>
+        <a href="#how-it-works" class="cta-outline font-semibold px-6 py-3 rounded-lg text-sm flex items-center gap-2">
+          <i class='bx bx-play-circle text-lg'></i> View Demo
+        </a>
+      </div>
+      <!-- Stats Bar -->
+      <div class="flex flex-wrap items-center justify-center gap-6 text-sm text-gray-500 fade-in-delay-3">
+        <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+          12 payments approved</span>
+        <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-red-500 inline-block"></span> 2
+          blocked</span>
+        <span class="flex items-center gap-1.5"><i class='bx bx-dollar text-gray-400'></i> $0.18 spent today</span>
+        <span class="flex items-center gap-1.5 text-emerald-600 font-semibold">
+          <span class="live-dot" style="width:6px;height:6px;background:#10b981;"></span>
+          LIVE NETWORK STATUS
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FEATURES ── -->
+  <section id="features" class="py-20 bg-white px-6">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-14 animate-on-scroll">
+        <span class="section-badge mb-4">Intelligence</span>
+        <h2 class="text-3xl font-bold mt-3 mb-3">Built for the Autonomous Era</h2>
+        <p class="text-gray-500 max-w-lg mx-auto text-sm">The infrastructure designed to let AI agents spend money
+          safely, with granular controls that traditional gateways don't offer.</p>
+      </div>
+      <div class="grid md:grid-cols-3 gap-6 mb-6">
+        <div class="feature-card animate-on-scroll">
+          <div class="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center mb-4"><i
+              class='bx bx-shield-quarter text-xl text-gray-700'></i></div>
+          <h3 class="font-semibold text-base mb-2">Smart Budget Shield</h3>
+          <p class="text-sm text-gray-500">Define daily, weekly, or task-based limits. OmniGate automatically pauses
+            agents that exceed their financial boundaries.</p>
+        </div>
+        <div class="feature-card animate-on-scroll">
+          <div class="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center mb-4"><i
+              class='bx bx-trending-up text-xl text-gray-700'></i></div>
+          <h3 class="font-semibold text-base mb-2">Dynamic Pricing</h3>
+          <p class="text-sm text-gray-500">AI-driven negotiation layer that checks multiple providers for the best
+            cost-to-performance ratio before approving a spend.</p>
+        </div>
+        <div class="feature-card animate-on-scroll">
+          <div class="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center mb-4"><i
+              class='bx bx-refresh text-xl text-gray-700'></i></div>
+          <h3 class="font-semibold text-base mb-2">AutoPay Retry</h3>
+          <p class="text-sm text-gray-500">Intelligent handling of failed transactions. We retry based on network
+            congestion and provider reliability scores.</p>
+        </div>
+      </div>
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="feature-card animate-on-scroll">
+          <div class="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center mb-4"><i
+              class='bx bx-bar-chart-alt-2 text-xl text-gray-700'></i></div>
+          <h3 class="font-semibold text-base mb-2">Spending Timeline</h3>
+          <p class="text-sm text-gray-500">A high-fidelity ledger of every prompt, token, and transaction. Understand
+            exactly where your AI capital is flowing.</p>
+          <div class="mt-3 space-y-1">
+            <p class="text-xs text-gray-400 flex items-center gap-1"><i class='bx bx-check-circle text-emerald-500'></i>
+              Granular token usage breakdown</p>
+            <p class="text-xs text-gray-400 flex items-center gap-1"><i class='bx bx-check-circle text-emerald-500'></i>
+              Real-time provider benchmarks</p>
+          </div>
+        </div>
+        <div class="rounded-xl overflow-hidden bg-gray-900 animate-on-scroll">
+          <div class="p-4 text-xs font-mono text-emerald-400 h-full flex flex-col justify-center">
+            <div class="mb-2 text-gray-500">// Live transaction stream</div>
+            <div class="text-emerald-400">✓ OpenAI GPT-4o <span class="text-white">$0.04</span></div>
+            <div class="text-red-400 mt-1">✗ UnknownAPI <span class="text-white">blocked</span></div>
+            <div class="text-emerald-400 mt-1">✓ Claude 3 <span class="text-white">$0.12</span></div>
+            <div class="text-yellow-400 mt-1">↻ Stripe <span class="text-white">retrying</span></div>
+            <div class="text-emerald-400 mt-1">✓ Mistral <span class="text-white">$0.08</span></div>
+          </div>
+        </div>
+        <div class="feature-card animate-on-scroll">
+          <div class="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center mb-4"><i
+              class='bx bx-check-shield text-xl text-gray-700'></i></div>
+          <h3 class="font-semibold text-base mb-2">Trust Score System</h3>
+          <p class="text-sm text-gray-500">Proprietary algorithm that rates API providers and agents on reliability,
+            accuracy, and price stability.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── HOW IT WORKS ── -->
+  <section id="how-it-works" class="py-20 bg-gray-50 px-6">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-14 animate-on-scroll">
+        <span class="section-badge mb-4">Execution</span>
+        <h2 class="text-3xl font-bold mt-3 mb-3">How OmniGate Works</h2>
+        <p class="text-gray-500 max-w-lg mx-auto text-sm">We sit between your AI agents and their payment requirements,
+          acting as an intelligent firewall for your finances.</p>
+      </div>
+      <div class="flex flex-col md:flex-row items-center justify-center gap-6 mb-16">
+        <div class="text-center flex-1 animate-on-scroll">
+          <div
+            class="w-16 h-16 rounded-2xl bg-white border border-gray-200 flex items-center justify-center mx-auto mb-4 shadow-sm">
+            <i class='bx bx-bot text-3xl text-gray-700'></i>
+          </div>
+          <h3 class="font-semibold mb-1">AI Agent Requests</h3>
+          <p class="text-sm text-gray-500">Your agent triggers a payment-required action, like purchasing storage or API
+            credits.</p>
+        </div>
+        <div class="how-arrow hidden md:block"><i class='bx bx-right-arrow-alt'></i></div>
+        <div class="text-center flex-1 animate-on-scroll">
+          <div
+            class="w-16 h-16 rounded-2xl bg-white border border-gray-200 flex items-center justify-center mx-auto mb-4 shadow-sm">
+            <i class='bx bx-lock-alt text-3xl text-gray-700'></i>
+          </div>
+          <h3 class="font-semibold mb-1">OmniGate Checks</h3>
+          <p class="text-sm text-gray-500">Our gateway verifies budgets, evaluates trust scores, and checks for price
+            anomalies.</p>
+        </div>
+        <div class="how-arrow hidden md:block"><i class='bx bx-right-arrow-alt'></i></div>
+        <div class="text-center flex-1 animate-on-scroll">
+          <div
+            class="w-16 h-16 rounded-2xl bg-white border border-gray-200 flex items-center justify-center mx-auto mb-4 shadow-sm">
+            <i class='bx bx-check-circle text-3xl text-gray-700'></i>
+          </div>
+          <h3 class="font-semibold mb-1">Verdict Rendered</h3>
+          <p class="text-sm text-gray-500">The payment is instantly approved, retried with a better provider, or blocked
+            if unsafe.</p>
+        </div>
+      </div>
+      <!-- Intelligent Routing Box -->
+      <div class="bg-white border border-gray-200 rounded-2xl p-8 max-w-3xl mx-auto animate-on-scroll">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="section-badge" style="background:#ede9fe;color:#7c3aed;">INTELLIGENT ROUTING</span>
+        </div>
+        <h3 class="text-xl font-bold mb-1">Never overpay for compute again.</h3>
+        <p class="text-sm text-gray-500 mb-6">Our gateway automatically routes requests to the most cost-effective
+          provider that meets your reliability threshold. We saved users an average of 14.2% last month.</p>
+        <div class="space-y-3">
+          <div class="flex items-center justify-between text-sm font-medium text-gray-500 border-b pb-2">
+            <span>PROVIDER</span><span>TRUST SCORE</span>
+          </div>
+          <div class="provider-row">
+            <span class="font-medium text-gray-800">OpenAI v4</span>
+            <div class="flex items-center gap-3">
+              <div class="w-32 bg-gray-100 rounded-full h-2">
+                <div class="h-2 rounded-full bg-emerald-500" style="width:98%"></div>
+              </div>
+              <span class="text-emerald-600 font-semibold text-sm">98%</span>
+            </div>
+          </div>
+          <div class="provider-row">
+            <span class="font-medium text-gray-800">Anthropic Pro</span>
+            <div class="flex items-center gap-3">
+              <div class="w-32 bg-gray-100 rounded-full h-2">
+                <div class="h-2 rounded-full bg-emerald-500" style="width:96%"></div>
+              </div>
+              <span class="text-emerald-600 font-semibold text-sm">96%</span>
+            </div>
+          </div>
+          <div class="provider-row" style="border:none">
+            <span class="font-medium text-gray-800">UnknownDataAPI</span>
+            <div class="flex items-center gap-3">
+              <div class="w-32 bg-gray-100 rounded-full h-2">
+                <div class="h-2 rounded-full bg-red-500" style="width:22%"></div>
+              </div>
+              <span class="text-red-500 font-semibold text-sm">22%</span>
+            </div>
+          </div>
+        </div>
+        <a href="dashboard.html"
+          class="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-gray-900 hover:text-brand">Explore
+          Dashboard <i class='bx bx-right-arrow-alt'></i></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PRICING ── -->
+  <section id="pricing" class="py-20 bg-white px-6">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-14 animate-on-scroll">
+        <span class="section-badge mb-4">Pricing</span>
+        <h2 class="text-3xl font-bold mt-3 mb-3">Scale Your AI Fleet</h2>
+        <p class="text-gray-500 text-sm max-w-md mx-auto">From hobbyist projects to enterprise-grade AI operations, we
+          have a plan that grows with your spending requirements.</p>
+      </div>
+      <div class="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+        <!-- Free -->
+        <div class="pricing-card animate-on-scroll">
+          <p class="text-xs font-bold tracking-widest text-gray-500 mb-4">FREE</p>
+          <div class="mb-6"><span class="text-4xl font-extrabold">$0</span><span
+              class="text-gray-400 text-sm">/mo</span></div>
+          <p class="text-sm text-gray-500 mb-6">Perfect for testing your first AI agents and light automation tasks.</p>
+          <ul class="space-y-2 mb-8">
+            <li class="check-item text-gray-600"><i class='bx bx-check text-emerald-500 text-lg'></i> Up to 2 active
+              agents</li>
+            <li class="check-item text-gray-600"><i class='bx bx-check text-emerald-500 text-lg'></i> Standard Budget
+              Shield</li>
+            <li class="check-item text-gray-600"><i class='bx bx-check text-emerald-500 text-lg'></i> 7-day history
+              retention</li>
+            <li class="check-item text-gray-600"><i class='bx bx-check text-emerald-500 text-lg'></i> Basic Trust
+              Scoring</li>
+            <li class="check-item text-gray-600"><i class='bx bx-check text-emerald-500 text-lg'></i> Community Support
+            </li>
+          </ul>
+          <a href="signup.html"
+            class="block text-center border border-gray-300 text-gray-800 font-semibold py-3 rounded-lg text-sm hover:bg-gray-50 transition">Get
+            Started</a>
+        </div>
+        <!-- Pro -->
+        <div class="pricing-card featured animate-on-scroll relative">
+          <span
+            class="absolute -top-3 left-1/2 -translate-x-1/2 bg-indigo-600 text-white text-xs font-bold px-3 py-1 rounded-full">Most
+            Popular</span>
+          <p class="text-xs font-bold tracking-widest text-gray-400 mb-4">PRO</p>
+          <div class="mb-6"><span class="text-4xl font-extrabold text-white">$49</span><span
+              class="text-gray-400 text-sm">/mo</span></div>
+          <p class="text-sm text-gray-400 mb-6 price-label">For power users and small teams managing multiple autonomous
+            workflows.</p>
+          <ul class="space-y-2 mb-8 feature-item">
+            <li class="check-item text-gray-300"><i class='bx bx-check text-emerald-400 text-lg'></i> Unlimited active
+              agents</li>
+            <li class="check-item text-gray-300"><i class='bx bx-check text-emerald-400 text-lg'></i> Dynamic Pricing
+              Engine</li>
+            <li class="check-item text-gray-300"><i class='bx bx-check text-emerald-400 text-lg'></i> 90-day history
+              retention</li>
+            <li class="check-item text-gray-300"><i class='bx bx-check text-emerald-400 text-lg'></i> Priority AutoPay
+              Retry</li>
+            <li class="check-item text-gray-300"><i class='bx bx-check text-emerald-400 text-lg'></i> AI Trust Dashboard
+            </li>
+            <li class="check-item text-gray-300"><i class='bx bx-check text-emerald-400 text-lg'></i> Discord & Email
+              Support</li>
+          </ul>
+          <a href="signup.html"
+            class="block text-center bg-indigo-600 text-white font-semibold py-3 rounded-lg text-sm hover:bg-indigo-700 transition">Get
+            Started</a>
+        </div>
+        <!-- Enterprise -->
+        <div class="pricing-card animate-on-scroll">
+          <p class="text-xs font-bold tracking-widest text-gray-500 mb-4">ENTERPRISE</p>
+          <div class="mb-6"><span class="text-4xl font-extrabold">Custom</span></div>
+          <p class="text-sm text-gray-500 mb-6">Custom infrastructure and white-glove support for high-volume
+            operations.</p>
+          <ul class="space-y-2 mb-8">
+            <li class="check-item text-gray-600"><i class='bx bx-check text-emerald-500 text-lg'></i> Multi-org
+              management</li>
+            <li class="check-item text-gray-600"><i class='bx bx-check text-emerald-500 text-lg'></i> Custom security
+              policies</li>
+            <li class="check-item text-gray-600"><i class='bx bx-check text-emerald-500 text-lg'></i> Unlimited history
+              retention</li>
+            <li class="check-item text-gray-600"><i class='bx bx-check text-emerald-500 text-lg'></i> Dedicated Success
+              Manager</li>
+            <li class="check-item text-gray-600"><i class='bx bx-check text-emerald-500 text-lg'></i> SLA-backed uptime
+            </li>
+            <li class="check-item text-gray-600"><i class='bx bx-check text-emerald-500 text-lg'></i> On-prem deployment
+              options</li>
+          </ul>
+          <a href="mailto:sales@omnigate.ai"
+            class="block text-center border border-gray-300 text-gray-800 font-semibold py-3 rounded-lg text-sm hover:bg-gray-50 transition">Contact
+            Sales</a>
+        </div>
+      </div>
+      <p class="text-center text-xs text-gray-400 mt-6">✦ No credit card required to start 14-day free trial on Pro
+        features.</p>
+    </div>
+  </section>
+  <!-- ── DEVELOPER SECTION ── -->
+  <section class="py-20 bg-gray-50 px-6 border-t border-gray-100">
+    <div class="max-w-4xl mx-auto text-center">
+      <span class="section-badge mb-4">Creator</span>
+      <h2 class="text-3xl font-bold mt-3 mb-8">Lead Developer</h2>
+      <div
+        class="bg-white border border-gray-200 rounded-2xl p-8 max-w-xl mx-auto flex flex-col md:flex-row items-center gap-6 text-left animate-on-scroll">
+        <img src="../design/kent.jpg" alt="Amit, Kent Carl V."
+          class="w-24 h-24 rounded-full object-cover border-2 border-indigo-500 shadow-lg flex-shrink-0" />
+        <div>
+          <h3 class="text-xl font-bold text-gray-900">Amit, Kent Carl V.</h3>
+          <p class="text-indigo-600 font-semibold text-sm mb-3">Full Stack Web Developer</p>
+          <p class="text-gray-500 text-sm leading-relaxed">
+            Architect and lead creator of OmniGate AI. Focused on building high-performance, secure, and user-friendly
+            Web3 integrations for the next generation of autonomous AI fleets.
+          </p>
+          <div class="flex gap-3 mt-4 text-gray-400">
+            <a href="https://github.com/09Kent" class="hover:text-gray-600"><i class='bx bxl-github text-xl'></i></a>
+            <a href="https://www.linkedin.com/in/kent-gabriel-222bb436a" class="hover:text-gray-600"><i
+                class='bx bxl-linkedin text-xl'></i></a>
+            <a href="https://www.facebook.com/kent.carl.v.amit.2025" class="hover:text-gray-600"><i
+                class='bx bxl-facebook text-xl'></i></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CTA ── -->
+  <section class="py-20 px-6">
+    <div class="max-w-4xl mx-auto bg-gray-900 rounded-3xl p-12 text-center text-white animate-on-scroll">
+      <h2 class="text-3xl font-bold mb-3">Ready to secure your AI future?</h2>
+      <p class="text-gray-400 mb-8 text-sm">Join 5,000+ developers managing billions in AI transactions with complete
+        confidence.</p>
+      <div class="flex items-center justify-center gap-3">
+        <a href="signup.html"
+          class="bg-white text-gray-900 font-semibold px-6 py-3 rounded-lg text-sm hover:bg-gray-100 transition">Create
+          Free Account</a>
+        <a href="mailto:enterprise@omnigate.ai"
+          class="border border-gray-600 text-white font-semibold px-6 py-3 rounded-lg text-sm hover:border-gray-400 transition">Book
+          Enterprise Demo</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FOOTER ── -->
+  <footer class="bg-white border-t border-gray-100 py-12 px-6">
+    <div class="max-w-6xl mx-auto grid md:grid-cols-4 gap-8">
+      <div>
+        <div class="flex items-center gap-2 font-bold text-lg mb-3">
+          <div class="w-7 h-7 bg-gray-900 rounded-lg flex items-center justify-center">
+            <i class='bx bx-diamond text-white text-sm'></i>
+          </div>
+          OmniGate AI
+        </div>
+        <p class="text-xs text-gray-500 mb-4">The intelligent layer for AI-driven payments. Secure, monitored, and
+          optimized.</p>
+        <div class="flex gap-3 text-gray-400">
+          <i class='bx bxl-twitter text-xl hover:text-gray-700 cursor-pointer'></i>
+          <i class='bx bxl-github text-xl hover:text-gray-700 cursor-pointer'></i>
+          <i class='bx bxl-linkedin text-xl hover:text-gray-700 cursor-pointer'></i>
+        </div>
+      </div>
+      <div>
+        <p class="font-semibold text-sm mb-3">Product</p>
+        <ul class="space-y-2 text-sm text-gray-500">
+          <li><a href="#features" class="hover:text-gray-800">Smart Budget Shield</a></li>
+          <li><a href="#features" class="hover:text-gray-800">Dynamic Pricing</a></li>
+          <li><a href="#features" class="hover:text-gray-800">Trust Scoring</a></li>
+          <li><a href="#features" class="hover:text-gray-800">AutoPay Retry</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="font-semibold text-sm mb-3">Company</p>
+        <ul class="space-y-2 text-sm text-gray-500">
+          <li><a href="#" class="hover:text-gray-800">About Us</a></li>
+          <li><a href="#" class="hover:text-gray-800">Careers</a></li>
+          <li><a href="#" class="hover:text-gray-800">Security</a></li>
+          <li><a href="#" class="hover:text-gray-800">Privacy</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="font-semibold text-sm mb-3">Newsletter</p>
+        <p class="text-xs text-gray-500 mb-3">Get the latest on AI agent economies.</p>
+        <div class="flex gap-2">
+          <input type="email" placeholder="Email address"
+            class="border border-gray-200 rounded-lg px-3 py-2 text-sm flex-1 outline-none focus:border-indigo-400" />
+          <button
+            class="bg-gray-900 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-gray-700 transition">Join</button>
+        </div>
+      </div>
+    </div>
+    <div
+      class="max-w-6xl mx-auto mt-8 pt-6 border-t border-gray-100 flex flex-col md:flex-row justify-between items-center text-xs text-gray-400">
+      <span>© 2024 OmniGate AI. All rights reserved.</span>
+      <div class="flex gap-4 mt-2 md:mt-0">
+        <a href="#" class="hover:text-gray-700">Terms of Service</a>
+        <a href="#" class="hover:text-gray-700">Privacy Policy</a>
+        <a href="#" class="hover:text-gray-700">Cookie Policy</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Intersection Observer for scroll animations
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.animate-on-scroll').forEach(el => observer.observe(el));
+  </script>
+</body>
+
+</html>
